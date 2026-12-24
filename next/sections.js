@@ -77,7 +77,7 @@ if (!still) {
 
   // Contact: photo and form assemble from different depths
   gsap.timeline({ scrollTrigger: { trigger: '#contact', start: 'top 70%' }, defaults: { ease: 'power3.out', duration: 1 } })
-    .from('.portrait img', { opacity: 0, x: -200, rotationY: 50, scale: 0.8 })
+    .from('.portrait', { opacity: 0, x: -200, rotationY: 50, scale: 0.8 })
     .from('.talk > .eyebrow, .talk > h2', { opacity: 0, z: -600, stagger: 0.1 }, 0.2)
     .from('#mail > *', { opacity: 0, z: 500, rotationX: -70, stagger: 0.12 }, 0.4)
     .from('.links a', { opacity: 0, y: 40, stagger: 0.07 }, 0.9);

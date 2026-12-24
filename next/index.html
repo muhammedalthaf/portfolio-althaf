@@ -10,7 +10,7 @@
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
 
-<nav class="menu" aria-label="Sections"><a href="#about">About</a><a href="#skills3d">Skills</a><a href="#ai">AI</a><a href="#work">Work</a><a href="#tools">Tools</a><a href="#journey">Journey</a><a href="#contact">Contact</a></nav>
+<nav class="menu" aria-label="Sections"><a href="#about">About</a><a href="#agentix" class="hot">Agentix</a><a href="#skills3d">Skills</a><a href="#ai">AI</a><a href="#work">Work</a><a href="#tools">Tools</a><a href="#journey">Journey</a><a href="#contact">Contact</a></nav>
 
 <section id="hero">
   <div class="scene">
@@ -34,8 +34,18 @@
 
 <section id="about" class="flow">
   <header><p class="eyebrow">WHO I AM</p><h2>About me.</h2></header>
-  <div class="bio panel3d rise"><p>Versatile Full Stack Developer &amp; AI Engineer with 7+ years of experience building scalable applications across healthcare, fintech, satellite telecom, vehicle telematics, and enterprise systems.</p><p>Currently leading AI-powered projects at Digital-01 — Perplexity, OpenAI RAG, Google Vertex AI, cloud migrations, and AI-first development with Claude Code and agent-based workflows.</p><p class="where">Kerala, India</p></div>
-  <div class="stats"><div class="stat rise"><b data-to="7">7</b><i>+</i><span>Years Experience</span></div><div class="stat rise"><b data-to="50">50</b><i>+</i><span>Projects Completed</span></div><div class="stat rise"><b data-to="30">30</b><i>+</i><span>Technologies</span></div><div class="stat rise"><b data-to="15">15</b><i>+</i><span>AI Solutions</span></div></div>
+  <div class="bio panel3d rise"><p>Versatile Full Stack Developer &amp; AI Engineer with <span class="yrs">8</span>+ years of experience building scalable applications across healthcare, fintech, satellite telecom, vehicle telematics, and enterprise systems.</p><p>Currently leading AI-powered projects at Digital-01 — Perplexity, OpenAI RAG, Google Vertex AI, cloud migrations, and AI-first development with Claude Code and agent-based workflows.</p><p class="where">Kerala, India</p></div>
+  <div class="stats"><div class="stat rise"><b data-to="8" class="yrs">8</b><i>+</i><span>Years Experience</span></div><div class="stat rise"><b data-to="50">50</b><i>+</i><span>Projects Completed</span></div><div class="stat rise"><b data-to="30">30</b><i>+</i><span>Technologies</span></div><div class="stat rise"><b data-to="15">15</b><i>+</i><span>AI Solutions</span></div></div>
+</section>
+
+<section id="agentix">
+  <div class="sdlc">
+    <header><p class="eyebrow">Flagship platform</p><h2 class="brand">Agentix</h2>
+      <p class="lead">The platform that orchestrates our day-to-day development and ships multiple projects together, through the complete SDLC, for clients across the globe.</p></header>
+    <div class="ring3d"><article><b>01</b><h3>Discover</h3><p>Client chats, questionnaires and intake documents turn into a clear picture of what to build.</p></article><article><b>02</b><h3>Specify</h3><p>Specs, plans, data models and user flows are drafted with AI agents and reviewed by people.</p></article><article><b>03</b><h3>Design</h3><p>Screen designs and options are generated and compared before code is written.</p></article><article><b>04</b><h3>Build</h3><p>Claude Code and Codex agents work in isolated workspaces, with parallel build lanes.</p></article><article><b>05</b><h3>Test</h3><p>Test cases are written, run and recorded, with results and comments kept together.</p></article><article><b>06</b><h3>Ship</h3><p>GitHub, deployments and app store releases are handled from the same place.</p></article></div>
+    <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="grid"><article class="panel3d rise"><h3>Many projects at once</h3><p>Agents run side by side across several client projects, each in its own workspace.</p></article><article class="panel3d rise"><h3>Client portal</h3><p>Clients chat, answer questionnaires and read shared documents through their own links.</p></article><article class="panel3d rise"><h3>One inbox and issue board</h3><p>Questions, approvals and GitHub issues come to one place.</p></article><article class="panel3d rise"><h3>Deploy and release</h3><p>Server deployments plus Apple App Store and Google Play releases.</p></article><article class="panel3d rise"><h3>Secure by design</h3><p>Project credential vaults, roles, passkeys and MFA, with an audit trail.</p></article><article class="panel3d rise"><h3>Works where the team is</h3><p>WhatsApp integration and meeting analysis feed work back into projects.</p></article></div>
 </section>
 
 <section id="skills3d">
@@ -130,7 +140,12 @@
 </section>
 
 <section id="contact">
-  <div class="portrait"><img src="img/me.webp" alt="Muhammed Althaf"></div>
+  <div class="portrait avatar3d">
+    <div class="halo"></div><div class="floor-ring"></div>
+    <img class="flat" src="img/avatar.webp" alt="3D avatar of Muhammed Althaf at a laptop" loading="lazy">
+    <canvas aria-hidden="true"></canvas>
+    <img class="orb o1" src="img/skills/0-18.webp" alt="" loading="lazy"><img class="orb o2" src="img/skills/2-18.webp" alt="" loading="lazy"><img class="orb o3" src="img/skills/3-18.webp" alt="" loading="lazy"><img class="orb o4" src="img/skills/5-18.webp" alt="" loading="lazy">
+  </div>
   <div class="talk">
     <p class="eyebrow">Contact</p>
     <h2>Let's build something.</h2>
@@ -157,8 +172,14 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
+<script src="years.js"></script>
 <script src="main.js"></script>
+<script type="module" src="agentix.js"></script>
 <script type="module" src="models.js"></script>
+<script type="module" src="skills.js"></script>
+<script type="module" src="factory.js"></script>
 <script type="module" src="sections.js"></script>
+<script type="module" src="cursor.js"></script>
+<script type="module" src="avatar.js"></script>
 </body>
 </html>
