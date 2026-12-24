@@ -54,24 +54,4 @@ if (reduce || !window.gsap) {
     .to('.person-move', { x: () => (narrow() ? 0 : -innerWidth * 0.24), y: () => (narrow() ? innerHeight * 0.12 : 0), scale: 1.08, duration: 0.65 }, 0.1)
     .fromTo('.intro', { autoAlpha: 0, x: 120, rotationY: -35 }, { autoAlpha: 1, x: 0, rotationY: 0, duration: 0.4 }, 0.55)
     .to({}, { duration: 0.2 });
-
-  // 4. Projects: each card flies out of the distance into its place
-  const cards = gsap.utils.toArray('#work article');
-  const cols = () => (narrow() ? 2 : 3);
-  const slot = (i) => {
-    const card = cards[i], c = cols(), rows = Math.ceil(cards.length / c);
-    return {
-      x: (i % c - (c - 1) / 2) * (card.offsetWidth + 20),
-      y: (Math.floor(i / c) - (rows - 1) / 2) * (card.offsetHeight + 20),
-    };
-  };
-  gsap.set(cards, { xPercent: -50, yPercent: -50 });
-  const tl = gsap.timeline({ scrollTrigger: { trigger: '#work', start: 'top top', end: '+=220%', scrub: 1, pin: true, invalidateOnRefresh: true } });
-  cards.forEach((card, i) => {
-    tl.fromTo(card,
-      { x: () => slot(i).x * 2.4, y: () => slot(i).y * 2.4, z: -2600, rotationY: i % 2 ? 75 : -75, rotationX: 25, autoAlpha: 0 },
-      { x: () => slot(i).x, y: () => slot(i).y, z: 0, rotationY: 0, rotationX: 0, autoAlpha: 1, duration: 1, ease: 'power2.out' },
-      i * 0.45);
-  });
-  tl.to({}, { duration: 0.6 });
 }
