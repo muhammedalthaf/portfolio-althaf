@@ -10,6 +10,8 @@
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
 
+<nav class="menu" aria-label="Sections"><a href="#work">Work</a><a href="#skills3d">Skills</a><a href="#tools">Tools</a><a href="#journey">Journey</a><a href="#contact">Contact</a></nav>
+
 <section id="hero">
   <div class="scene">
     <div class="floor" data-depth="6"></div>
@@ -59,10 +61,51 @@
   </div>
 </section>
 
+<section id="tools">
+  <header><p class="eyebrow">Toolbox</p><h2>Tools &amp; technologies.</h2></header>
+  <ul class="sphere"><li>Python</li><li>JavaScript</li><li>TypeScript</li><li>PHP</li><li>C#</li><li>Node.js</li><li>.NET Core</li><li>Django</li><li>FastAPI</li><li>Laravel</li><li>React</li><li>Next.js</li><li>Vue.js</li><li>Angular</li><li>Flutter</li><li>React Native</li><li>Tailwind CSS</li><li>TensorFlow</li><li>Scikit-learn</li><li>Docker</li><li>Kubernetes</li><li>GitHub Actions</li><li>Jenkins</li><li>Azure DevOps</li><li>Nginx</li><li>Linux</li><li>AWS</li><li>Azure</li><li>Google Cloud</li><li>Cloudflare</li><li>PostgreSQL</li><li>MySQL</li><li>MongoDB</li><li>Redis</li><li>SQL Server</li><li>Kafka</li><li>RabbitMQ</li><li>Firebase</li><li>Stripe</li><li>Twilio</li><li>Figma</li><li>Playwright</li></ul>
+</section>
+
+<section id="journey">
+  <header><p class="eyebrow">Experience</p><h2>Professional journey.</h2></header>
+  <div class="tunnel">
+    <div class="jobs">
+      <article class="job"><time>Mar 2025 - Present</time><h3>Project Manager / Full Stack Developer</h3><h4>Digital-01 · Remote</h4><ul><li>AI-powered apps and integrations with Perplexity, OpenAI RAG and Vertex AI</li><li>Modernising a large Drupal 7 system with a migration to Azure</li></ul></article>
+      <article class="job"><time>May 2023 - Feb 2025</time><h3>Software Developer</h3><h4>S2t Cyberspace · Remote</h4><ul><li>Delivered a healthcare platform end to end, solo</li><li>Keycloak SSO, AI-driven analytics and payment integrations</li></ul></article>
+      <article class="job"><time>Jan 2023 - Apr 2023</time><h3>Co-Founder & Technical Lead</h3><h4>Bitroxy Solutions · Dubai</h4><ul><li>Led the technical roadmap for a chef marketplace</li><li>Built a blockchain-based IoT alert proof of concept</li></ul></article>
+      <article class="job"><time>Jun 2022 - Jan 2023</time><h3>Software Developer</h3><h4>Esoftsat (GlobalTT) · Dubai</h4><ul><li>Enhanced a BSS/OSS platform for satellite telecom providers</li><li>ERP monitoring that reduced system downtime</li></ul></article>
+      <article class="job"><time>Oct 2019 - May 2022</time><h3>Senior Software Developer</h3><h4>V Zone International · Dubai</h4><ul><li>Vehicle tracking system from IoT ingestion to fleet reports</li><li>Migrated a VB / MS Access app to ASP.NET and SQL Server</li></ul></article>
+      <article class="job"><time>Jul 2018 - Jul 2019</time><h3>Software Developer</h3><h4>Unicourt · Mangalore</h4><ul><li>Distributed scraping for millions of court records</li><li>ML document classification and custom OCR</li></ul></article>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="portrait"><img src="img/me.webp" alt="Muhammed Althaf"></div>
+  <div class="talk">
+    <p class="eyebrow">Contact</p>
+    <h2>Let's build something.</h2>
+    <form id="mail">
+      <input name="name" placeholder="Your name" aria-label="Your name" required>
+      <input name="subject" placeholder="Subject" aria-label="Subject">
+      <textarea name="message" rows="4" placeholder="Tell me about your project" aria-label="Message" required></textarea>
+      <button type="submit">Open in your email app</button>
+    </form>
+    <p class="links">
+      <a href="mailto:muhammedalthaf.althaf@gmail.com">Email</a>
+      <a href="https://linkedin.com/in/dev-muhammed-althaf">LinkedIn</a>
+      <a href="https://github.com/muhammedalthaf">GitHub</a>
+      <a href="https://wa.me/917972646669">WhatsApp</a>
+      <a href="../resume/Muhammed-Althaf-Resume.pdf" download>Resume (PDF)</a>
+    </p>
+  </div>
+</section>
+
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="main.js"></script>
 <script type="module" src="models.js"></script>
+<script type="module" src="sections.js"></script>
 </body>
 </html>

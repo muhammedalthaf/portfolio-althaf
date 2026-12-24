@@ -48,7 +48,8 @@ if (reduce || !window.gsap) {
   const narrow = () => innerWidth <= 760;
   gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=160%', scrub: 1, pin: true, invalidateOnRefresh: true } })
     .to('.hint', { opacity: 0, duration: 0.1 }, 0)
-    .to('.chip', { xPercent: (i) => (i % 2 ? 250 : -250), scale: 2.2, opacity: 0, duration: 0.5 }, 0)
+    // explicit start values: a refresh during the entrance must not record the chips as invisible
+    .fromTo('.chip', { xPercent: 0, scale: 1, opacity: 1 }, { xPercent: (i) => (i % 2 ? 250 : -250), scale: 2.2, opacity: 0, duration: 0.5, immediateRender: false }, 0)
     .to('.giant', { scale: 1.5, opacity: 0, duration: 0.55 }, 0)
     .to('.person-move', { x: () => (narrow() ? 0 : -innerWidth * 0.24), y: () => (narrow() ? innerHeight * 0.12 : 0), scale: 1.08, duration: 0.65 }, 0.1)
     .fromTo('.intro', { autoAlpha: 0, x: 120, rotationY: -35 }, { autoAlpha: 1, x: 0, rotationY: 0, duration: 0.4 }, 0.55)
