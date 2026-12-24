@@ -326,14 +326,8 @@ canvas.orb,canvas.model{height:auto}
 @media (max-width:760px){#contact{flex-direction:column}}
 
 /* About: a floating ID card, words that light up, stats that fill */
-.about-row{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:2.4rem;align-items:center;max-width:1060px;margin:0 auto}
+.about-row{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:2rem;align-items:center;max-width:1060px;margin:0 auto}
 .about-row .bio{margin:0;max-width:none}
-.idcard{position:relative;border-radius:22px;padding:2px;background:linear-gradient(140deg,#35d6ff,#7c5cff55,#ff5fb8);transform-style:preserve-3d;animation:sway 7s ease-in-out infinite}
-.idcard>div{position:relative;border-radius:20px;background:linear-gradient(#171436,#08071a);overflow:hidden;text-align:center;padding-bottom:1rem}
-.idcard img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:top;background:radial-gradient(circle at 50% 40%,#4a35b0,#0b0a1d 70%)}
-.idcard strong{display:block;margin-top:.8rem;font-size:1.1rem}.idcard span{display:block;color:#a9adcc;font-size:.78rem;margin-top:.2rem}
-.idcard em{display:inline-block;margin-top:.7rem;font:600 .7rem ui-monospace,monospace;font-style:normal;color:#3dffa8;border:1px solid #3dffa855;border-radius:99px;padding:.25rem .7rem}
-.idcard i{position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff2e 50%,transparent 60%) 200% 0/250% 100%;animation:shine 4.5s ease-in-out infinite;pointer-events:none}
 @keyframes sway{0%,100%{transform:perspective(900px) rotateY(-9deg) translateY(0)}50%{transform:perspective(900px) rotateY(9deg) translateY(-10px)}}
 @keyframes shine{0%,35%{background-position:200% 0}80%,100%{background-position:-100% 0}}
 .bio .w{transition:opacity .35s,color .35s}
@@ -346,9 +340,7 @@ canvas.orb,canvas.model{height:auto}
 .stat.filled::after,.static .stat::after{--fill:100%}
 @media (max-width:760px){
   .about-row{grid-template-columns:minmax(0,1fr);gap:1.2rem}
-  .idcard{width:min(68%,250px);margin:0 auto}
 }
-@media (prefers-reduced-motion:reduce){.idcard,.idcard i{animation:none}}
 
 /* Skill models: centre stage, then on their own lit pedestal */
 .show .grid article{grid-template-columns:1.2fr 1fr;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage show" "stage copy";row-gap:0}
@@ -379,4 +371,18 @@ canvas.orb,canvas.model{height:auto}
   .show article.opening .showcase .beam{opacity:1}
   .showcase b{font-size:1rem}
   .show .stagebox canvas:not(.model){object-position:50% 100%}
+}
+
+/* About: workstation with orbiting industries */
+.workstation{position:relative;aspect-ratio:1/.82;isolation:isolate}
+.workstation::before{content:"";position:absolute;inset:8% 4%;border-radius:50%;background:radial-gradient(closest-side,#6a4dff55,transparent)}
+.workstation>img,.workstation>canvas{position:absolute;left:-14%;top:-35%;width:128%;height:auto;z-index:1;filter:drop-shadow(0 22px 24px #000a)}
+.workstation>canvas{cursor:grab;touch-action:pan-y}.workstation>canvas:active{cursor:grabbing}
+.workstation ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;position:absolute;left:0;right:0;bottom:0;z-index:2;margin:0;padding:0}
+.workstation li{padding:.35rem .8rem;border-radius:99px;background:#15142eee;border:1px solid #35d6ff77;box-shadow:0 0 18px #6a4dff66;font-size:.8rem;font-weight:600;white-space:nowrap}
+.workstation.orbiting ul{display:block;inset:0;pointer-events:none;z-index:auto}
+.workstation.orbiting li{position:absolute;left:0;top:0}
+@media (max-width:760px){
+  .workstation{width:100%;max-width:400px;margin:0 auto}
+  .workstation li{font-size:.68rem;padding:.25rem .6rem}
 }

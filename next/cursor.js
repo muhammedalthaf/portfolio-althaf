@@ -2,7 +2,7 @@
 // The exact click point stays a dot; touch screens and reduced motion keep the normal cursor.
 if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const bySection = { hero: 'arrow', about: 'star', agentix: 'bot', skills3d: 'cube', skills: 'gear', ai: 'chip', work: 'rocket', tools: 'wrench', journey: 'flag', contact: 'plane' };
-  const draggable = '#model, .sphere, .showcase canvas';
+  const draggable = '#model, .sphere, .showcase canvas, .workstation canvas';
   const names = [...new Set([...Object.values(bySection), 'hand', 'grab'])];
   names.forEach((n) => (new Image().src = `img/fx/cur-${n}.webp`));
 
