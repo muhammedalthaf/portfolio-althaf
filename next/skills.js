@@ -22,28 +22,48 @@ if (!still) {
     copy.append(...card.children);
     const stage = document.createElement('div');
     stage.className = 'stagebox';
-    stage.innerHTML = '<canvas width="1280" height="920" aria-hidden="true"></canvas><img class="model" alt="" loading="lazy">';
-    card.append(stage, copy);
+    stage.innerHTML = '<canvas width="1280" height="920" aria-hidden="true"></canvas>';
+    const show = document.createElement('div');
+    show.className = 'showcase';
+    show.innerHTML = '<i class="beam"></i><i class="disc"></i><img class="model" alt="" loading="lazy"><b></b>';
+    show.querySelector('b').textContent = copy.querySelector('h3').textContent;
+    card.style.setProperty('--a', ['#35d6ff', '#3dffa8', '#5b8cff', '#c56bff', '#ff4fb0', '#8f7bff'][i]);
+    card.classList.add('opening'); // a slide arrives with its model large, then the model settles
+    card.append(stage, show, copy);
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = copy.querySelector('h3').textContent;
     tabs.append(b);
     const canvas = stage.querySelector('canvas');
-    const model = stage.querySelector('img');
+    const model = show.querySelector('img');
     model.src = `img/skills/${i}-18.webp`;
-    turn(model, (f) => `img/skills/${i}-${f}.webp`, 36, { period: 4.5, phase: i / 6 });
-    return { card, ctx: canvas.getContext('2d'), since: 0, i };
+    turn(model, (f) => `img/skills/${i}-${f}.webp`, 36, { period: 4.5, phase: i / 6, drag: true });
+    const slide = { card, show, ctx: canvas.getContext('2d'), since: 0, i, timer: 0 };
+    show.addEventListener('click', () => { if (matchMedia('(max-width:760px)').matches && !card.classList.contains('opening')) open(slide); });
+    return slide;
   });
   section.append(tabs);
 
-  let at = 0, front = -1;
+  let at = 0, front = -1, seen = false;
+  // hold the model big in the middle of the slide, then let it glide to its pedestal
+  function open(s, hold = 1700) {
+    const { card, show } = s;
+    const size = Math.min(1.8, (card.clientHeight * 1.04) / Math.min(show.offsetWidth, show.offsetHeight * 1.12)); // the model is square
+    card.style.setProperty('--x', `${card.clientWidth / 2 - show.offsetLeft - show.offsetWidth / 2}px`);
+    card.style.setProperty('--y', `${card.clientHeight / 2 - show.offsetTop - show.offsetHeight / 2}px`);
+    card.style.setProperty('--s', size);
+    card.classList.add('opening');
+    s.since = performance.now() + hold; // its animation starts when the model has moved aside
+    clearTimeout(s.timer);
+    s.timer = setTimeout(() => card.classList.remove('opening'), hold);
+  }
   const place = (progress) => {
     const raw = progress * (slides.length - 1), base = Math.floor(raw), f = raw - base;
     at = base + f * f * (3 - 2 * f); // linger on each slide
     const next = Math.round(at);
     if (next !== front) {
       front = next;
-      slides[next].since = performance.now();
+      if (seen) open(slides[next]);
       [...tabs.children].forEach((b, n) => b.setAttribute('aria-pressed', n === next));
     }
     slides.forEach(({ card }, i) => {
@@ -56,6 +76,11 @@ if (!still) {
     });
   };
   place(0);
+  for (const s of slides) { // size the large pose of every slide that has not arrived yet
+    s.card.style.setProperty('--x', `${s.card.clientWidth / 2 - s.show.offsetLeft - s.show.offsetWidth / 2}px`);
+    s.card.style.setProperty('--y', `${s.card.clientHeight / 2 - s.show.offsetTop - s.show.offsetHeight / 2}px`);
+  }
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && !seen) { seen = true; open(slides[front]); } }, { threshold: 0.6 }).observe(section);
   const pin = ScrollTrigger.create({
     trigger: section, start: 'top top', end: () => `+=${innerHeight * 5}`, pin: true, scrub: true, invalidateOnRefresh: true,
     onUpdate: (s) => place(s.progress), onRefresh: (s) => place(s.progress),

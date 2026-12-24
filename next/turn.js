@@ -1,5 +1,5 @@
 // Turns a Blender render: swaps the still image for a canvas that plays its pre-rendered angles back and forth.
-export function turn(img, url, count, { period = 5, phase = 0 } = {}) {
+export function turn(img, url, count, { period = 5, phase = 0, drag = false } = {}) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   new IntersectionObserver(async ([e], observer) => {
     if (!e.isIntersecting) return;
@@ -14,15 +14,28 @@ export function turn(img, url, count, { period = 5, phase = 0 } = {}) {
     canvas.setAttribute('aria-hidden', 'true');
     img.replaceWith(canvas);
     const ctx = canvas.getContext('2d');
-    let shown = -1, raf = 0;
+    let shown = -1, raf = 0, grab = null;
     const draw = (now) => {
-      const i = Math.round(((1 - Math.cos((now / 1000 / period + phase) * Math.PI * 2)) / 2) * (count - 1));
+      const i = grab ? grab.i : Math.round(((1 - Math.cos((now / 1000 / period + phase) * Math.PI * 2)) / 2) * (count - 1));
       if (i !== shown) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(frames[(shown = i)], 0, 0);
       }
       raf = requestAnimationFrame(draw);
     };
+    if (drag) {
+      canvas.addEventListener('pointerdown', (e) => { grab = { x: e.clientX, from: shown, i: shown }; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', (e) => {
+        if (grab) grab.i = Math.max(0, Math.min(count - 1, Math.round(grab.from + ((e.clientX - grab.x) / canvas.clientWidth) * count * 1.4)));
+      });
+      const release = () => {
+        if (!grab) return;
+        phase = Math.acos(1 - (2 * grab.i) / (count - 1)) / (Math.PI * 2) - performance.now() / 1000 / period;
+        grab = null;
+      };
+      canvas.addEventListener('pointerup', release);
+      canvas.addEventListener('pointercancel', release);
+    }
     new IntersectionObserver(([v]) => { cancelAnimationFrame(raf); if (v.isIntersecting) raf = requestAnimationFrame(draw); }).observe(canvas);
   }, { rootMargin: '60% 0px' }).observe(img);
 }

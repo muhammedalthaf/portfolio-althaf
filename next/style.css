@@ -158,7 +158,6 @@ section.flow{padding-bottom:9rem}
 .show .grid article{position:absolute;top:50%;left:50%;width:min(1180px,92vw);height:100%;display:grid;grid-template-columns:1.35fr 1fr;gap:1.6rem;align-items:center;padding:1.4rem 1.8rem;border-radius:26px;background:linear-gradient(150deg,#1b1940,#08071a);border:1px solid #7c5cff77;box-shadow:0 0 70px #6a4dff44;overflow:hidden}
 .stagebox{position:relative;height:100%;min-height:0}
 .stagebox canvas:not(.model){width:100%;height:100%;object-fit:contain}
-.stagebox .model{position:absolute;right:-3%;bottom:-3%;width:24%;pointer-events:none;filter:drop-shadow(0 0 18px #6a4dff)}
 .copy h3{font-size:1.7rem;margin-bottom:.7rem}
 .copy p{color:#c4c7e6;line-height:1.6}
 .skill-tabs{position:absolute;left:0;right:0;bottom:2.5%;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;padding:0 1rem;z-index:20}
@@ -168,7 +167,6 @@ section.flow{padding-bottom:9rem}
   .show header{top:8.5%}
   .show .grid{inset:19% 0 12%}
   .show .grid article{width:93vw;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:.5rem;padding:.8rem}
-  .stagebox .model{width:24%;right:-3%;bottom:-8%}
   .copy h3{font-size:1.05rem;margin-bottom:.3rem}
   .copy p{font-size:.74rem;line-height:1.4}
   .copy .tags{gap:.25rem;margin-top:.45rem}.copy .tags li{font-size:.62rem;padding:.15rem .45rem}
@@ -280,18 +278,13 @@ section.flow{padding-bottom:9rem}
 .cur-buddy[hidden],.cur-dot[hidden]{display:none}
 
 /* small fixes */
-.show .grid article:nth-child(6) .stagebox .model{right:auto;left:41%;bottom:auto;top:12%;width:18%}
 @media (max-width:760px){
   .menu a{font-size:.62rem;padding:.3rem .32rem}
   .count{width:max-content;margin:0 auto;padding:.15rem .6rem;border-radius:99px;background:#050510dd;z-index:59}
-  .show .grid article:nth-child(6) .stagebox .model{left:39%;top:0;width:20%}
 }
 
 /* Turning models */
-.stagebox .model{width:29%;animation:bob 5s ease-in-out infinite}
 @media (max-width:760px){
-  .stagebox .model{width:31%}
-  .show .grid article:nth-child(6) .stagebox .model{left:36%;width:26%}
   /* the avatar fills the phone width (this must come after its desktop size) */
   .avatar3d{width:100%;max-width:440px;max-height:none;flex:none;align-self:center;margin-bottom:0}
   .orb{width:27%}.o1,.o3{left:-4%}.o2,.o4{right:-4%}
@@ -327,7 +320,7 @@ section.flow{padding-bottom:9rem}
   .log{min-height:30rem;padding:1rem}
   .reply{font-size:.9rem}
 }
-@media (prefers-reduced-motion:reduce){.core i,.stagebox .model{animation:none}}
+@media (prefers-reduced-motion:reduce){.core i{animation:none}}
 
 canvas.orb,canvas.model{height:auto}
 @media (max-width:760px){#contact{flex-direction:column}}
@@ -356,3 +349,34 @@ canvas.orb,canvas.model{height:auto}
   .idcard{width:min(68%,250px);margin:0 auto}
 }
 @media (prefers-reduced-motion:reduce){.idcard,.idcard i{animation:none}}
+
+/* Skill models: centre stage, then on their own lit pedestal */
+.show .grid article{grid-template-columns:1.2fr 1fr;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage show" "stage copy";row-gap:0}
+.show .stagebox{grid-area:stage}.show .copy{grid-area:copy}
+.showcase{grid-area:show;position:relative;align-self:stretch;min-height:0;z-index:2;transform-origin:50% 50%;transition:transform 1s cubic-bezier(.7,0,.2,1)}
+.show .stagebox,.show .copy{transition:opacity .7s}
+.show article.opening .showcase{transform:translate(var(--x,-30%),var(--y,20%)) scale(var(--s,1.5))}
+.show article.opening .stagebox,.show article.opening .copy{opacity:.06}
+.showcase .model{position:absolute;left:0;top:-6%;width:100%;height:112%;object-fit:contain;touch-action:pan-y;cursor:grab;z-index:1;filter:drop-shadow(0 18px 22px #0009) drop-shadow(0 0 26px color-mix(in srgb,var(--a) 55%,transparent));animation:float 5s ease-in-out infinite}
+.showcase .model:active{cursor:grabbing}
+.showcase .disc{position:absolute;left:50%;top:84%;width:min(72%,310px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--a) 50%,transparent),transparent 68%);border:2px solid var(--a);box-shadow:0 0 34px var(--a),inset 0 0 40px color-mix(in srgb,var(--a) 60%,transparent);transform:translate(-50%,-50%) rotateX(76deg)}
+.showcase .disc::after{content:"";position:absolute;inset:12%;border-radius:50%;border:3px dashed color-mix(in srgb,var(--a) 80%,#fff);animation:spin 14s linear infinite}
+.showcase .beam{position:absolute;left:12%;right:12%;top:4%;bottom:16%;background:linear-gradient(to top,color-mix(in srgb,var(--a) 30%,transparent),transparent 85%);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);filter:blur(6px)}
+.showcase b{position:absolute;left:0;right:0;bottom:5%;text-align:center;font-size:1.3rem;letter-spacing:.2em;text-transform:uppercase;opacity:0;transition:opacity .4s;pointer-events:none;text-shadow:0 0 18px var(--a);z-index:2}
+.show article.opening .showcase b{opacity:1}
+@keyframes float{50%{transform:translateY(-3.5%)}}
+@media (max-height:750px) and (min-width:761px){
+  .show .grid article{grid-template-columns:1.15fr .85fr .95fr;grid-template-rows:minmax(0,1fr);grid-template-areas:"stage show copy"}
+  .showcase{height:78%;align-self:center!important}
+}
+@media (max-width:760px){
+  /* phones have no room for a third block: the model opens over the animation, then waits in its corner (tap to bring it back) */
+  .show .grid article{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage" "copy"}
+  .showcase{position:absolute;inset:0;grid-area:stage;transform:translate(35%,-37%) scale(.34);pointer-events:none}
+  .showcase .model{pointer-events:auto;top:0;height:100%}
+  .showcase .beam,.showcase b{opacity:0}
+  .show article.opening .showcase{transform:none}
+  .show article.opening .showcase .beam{opacity:1}
+  .showcase b{font-size:1rem}
+  .show .stagebox canvas:not(.model){object-position:50% 100%}
+}
