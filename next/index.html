@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Muhammed Althaf | 3D prototype</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -42,9 +43,26 @@
   </div>
 </section>
 
+<section id="skills3d">
+  <canvas id="model" aria-label="Rotating 3D model for the selected skill. Drag to turn it."></canvas>
+  <div class="panel">
+    <p class="eyebrow">What I do</p>
+    <h2 id="skillTitle">Full Stack</h2>
+    <p id="skillText">Web apps from interface to database.</p>
+    <nav aria-label="Skill areas">
+      <button type="button" aria-pressed="true">Full Stack</button>
+      <button type="button" aria-pressed="false">AI</button>
+      <button type="button" aria-pressed="false">DevOps</button>
+      <button type="button" aria-pressed="false">Cloud</button>
+    </nav>
+    <p class="drag">Drag to rotate</p>
+  </div>
+</section>
+
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="main.js"></script>
+<script type="module" src="models.js"></script>
 </body>
 </html>
