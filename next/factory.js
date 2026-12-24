@@ -12,8 +12,8 @@ if (!still) {
   const scene = document.createElement('div');
   scene.className = 'factory';
   scene.innerHTML = `<svg class="links" aria-hidden="true">${agents.map(() => '<path/>').join('')}</svg>
-    <div class="maker"><div class="halo"></div><img src="img/avatar.webp" alt="Muhammed Althaf's avatar at a laptop" loading="lazy"><i class="beam"></i></div>
-    ${agents.map((a) => `<figure class="agent ${a}"><img src="img/fx/bot-${a}.webp" alt="" loading="lazy"><figcaption>${a}</figcaption></figure>`).join('')}
+    <div class="maker"><div class="halo"></div><img src="/next/img/avatar.webp" alt="Muhammed Althaf's avatar at a laptop" loading="lazy"><i class="beam"></i></div>
+    ${agents.map((a) => `<figure class="agent ${a}"><img src="/next/img/fx/bot-${a}.webp" alt="" loading="lazy"><figcaption>${a}</figcaption></figure>`).join('')}
     <p class="count" aria-live="polite"></p>`;
   const toggle = document.createElement('button');
   toggle.type = 'button';
@@ -26,7 +26,7 @@ if (!still) {
 
   const maker = scene.querySelector('.maker'), count = scene.querySelector('.count'), svg = scene.querySelector('.links');
   const bots = [...scene.querySelectorAll('.agent')], paths = [...svg.children];
-  bots.forEach((bot, i) => turn(bot.querySelector('img'), (f) => `img/fx/spin-${agents[i]}-${f}.webp`, 24, { period: 3.5 + i * 0.5, phase: i / 4 }));
+  bots.forEach((bot, i) => turn(bot.querySelector('img'), (f) => `/next/img/fx/spin-${agents[i]}-${f}.webp`, 24, { period: 3.5 + i * 0.5, phase: i / 4 }));
   const perBatch = () => 3;
   if (innerWidth <= 760) swipeDeck();
   else launchView();

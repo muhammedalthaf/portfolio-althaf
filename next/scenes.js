@@ -152,7 +152,7 @@ function mobile(c, t) {
 }
 
 // 6. AI and data: retrieval feeds the agents; a person approves their work
-const me = new Image(); me.src = 'img/avatar.webp';
+const me = new Image(); me.src = '/next/img/avatar.webp';
 function ai(c, t) {
   const hub = [320, 248];
   const agents = [['Planner', 92, 88, C.cyan], ['Coder', 548, 88, C.violet], ['Reviewer', 566, 270, C.pink], ['Tester', 74, 270, C.amber]];

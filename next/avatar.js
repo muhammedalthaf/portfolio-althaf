@@ -6,7 +6,7 @@ const box = document.querySelector('.avatar3d');
 const canvas = box.querySelector('canvas');
 box.querySelectorAll('.orb').forEach((orb, i) => {
   const n = orb.getAttribute('src').match(/(\d)-18/)[1];
-  turn(orb, (f) => `img/skills/${n}-${f}.webp`, 36, { period: 4 + i * 0.6, phase: i / 4 });
+  turn(orb, (f) => `/next/img/skills/${n}-${f}.webp`, 36, { period: 4 + i * 0.6, phase: i / 4 });
 });
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -39,7 +39,7 @@ const resize = () => renderer.setSize(canvas.clientWidth, canvas.clientHeight, f
 new IntersectionObserver(async ([e], observer) => {
   if (!e.isIntersecting) return;
   observer.disconnect();
-  const [map, depth] = await Promise.all([load('img/avatar.webp'), load('img/avatar-depth.png')]);
+  const [map, depth] = await Promise.all([load('/next/img/avatar.webp'), load('/next/img/avatar-depth.png')]);
   mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 3.15, 200, 300), new THREE.ShaderMaterial({
     transparent: true,
     uniforms: { map: { value: map }, depth: { value: depth } },

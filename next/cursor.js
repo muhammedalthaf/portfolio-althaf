@@ -4,7 +4,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(pr
   const bySection = { hero: 'arrow', about: 'star', agentix: 'bot', skills3d: 'cube', skills: 'gear', ai: 'chip', work: 'rocket', tools: 'wrench', journey: 'flag', contact: 'plane' };
   const draggable = '#model, .sphere, .showcase canvas, .workstation canvas';
   const names = [...new Set([...Object.values(bySection), 'hand', 'grab'])];
-  names.forEach((n) => (new Image().src = `img/fx/cur-${n}.webp`));
+  names.forEach((n) => (new Image().src = `/next/img/fx/cur-${n}.webp`));
 
   const dot = document.createElement('i'), buddy = document.createElement('div'), img = new Image(), tag = document.createElement('span');
   dot.className = 'cur-dot'; buddy.className = 'cur-buddy'; img.alt = ''; tag.textContent = 'drag';
@@ -33,7 +33,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(pr
     const name = drag ? (down ? 'grab' : 'hand') : bySection[under?.closest('section')?.id] || 'arrow';
     if (name !== shown) {
       shown = name;
-      img.src = `img/fx/cur-${name}.webp`;
+      img.src = `/next/img/fx/cur-${name}.webp`;
       buddy.animate([{ scale: 0.3, rotate: '-90deg' }, { scale: 1, rotate: '0deg' }], { duration: 320, easing: 'cubic-bezier(.2,1.6,.4,1)' });
     }
     bx += (x - bx) * 0.22; by += (y - by) * 0.22;

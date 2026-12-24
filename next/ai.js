@@ -12,14 +12,14 @@ if (!document.documentElement.classList.contains('static')) {
 
   const console_ = document.createElement('div');
   console_.className = 'console rise';
-  console_.innerHTML = `<div class="core"><i></i><i></i><i></i><img class="chip3d" src="img/skills/5-18.webp" alt=""></div>
+  console_.innerHTML = `<div class="core"><i></i><i></i><i></i><img class="chip3d" src="/next/img/skills/5-18.webp" alt=""></div>
     <div class="chat">
       <div class="bar"><b></b><b></b><b></b><span>althaf.ai</span><em>ready</em></div>
       <div class="ask" role="group" aria-label="Choose an AI area">${areas.map((a, i) => `<button type="button" aria-pressed="false" data-i="${i}">${a.title.replace('&', '&amp;')}</button>`).join('')}</div>
       <div class="log"><p class="you"></p><p class="reply"></p><ul class="calls"></ul></div>
     </div>`;
   grid.replaceWith(console_);
-  turn(console_.querySelector('.chip3d'), (f) => `img/skills/5-${f}.webp`, 36, { period: 6 });
+  turn(console_.querySelector('.chip3d'), (f) => `/next/img/skills/5-${f}.webp`, 36, { period: 6 });
 
   const [you, reply, calls, status] = ['.you', '.reply', '.calls', 'em'].map((s) => console_.querySelector(s));
   const buttons = [...console_.querySelectorAll('button')];

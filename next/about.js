@@ -8,11 +8,11 @@ bio.before(row);
 // a 3D workstation, with the industries from the bio orbiting it
 const desk = document.createElement('div');
 desk.className = 'workstation';
-desk.innerHTML = '<img src="img/about/desk-18.webp" alt="3D developer workstation" loading="lazy"><ul aria-label="Industries"></ul>';
+desk.innerHTML = '<img src="/next/img/about/desk-18.webp" alt="3D developer workstation" loading="lazy"><ul aria-label="Industries"></ul>';
 const chips = ['Healthcare', 'Fintech', 'Satellite telecom', 'Vehicle telematics', 'Enterprise']
   .map((name) => desk.querySelector('ul').appendChild(Object.assign(document.createElement('li'), { textContent: name })));
 row.append(desk, bio);
-turn(desk.querySelector('img'), (f) => `img/about/desk-${f}.webp`, 36, { period: 7, drag: true });
+turn(desk.querySelector('img'), (f) => `/next/img/about/desk-${f}.webp`, 36, { period: 7, drag: true });
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('static')) {
   // wrap each word, keeping elements such as the years counter in place
