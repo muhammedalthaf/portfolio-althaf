@@ -1,6 +1,7 @@
 // Technical skills: each group is a slide that comes forward out of depth, with its own animation and Blender model.
 // Without motion (or without this script) the plain grid of cards stays as it is.
 import { scenes } from './scenes.js';
+import { turn } from './turn.js';
 
 const section = document.getElementById('skills');
 const still = document.documentElement.classList.contains('static') || !window.ScrollTrigger;
@@ -28,7 +29,10 @@ if (!still) {
     b.textContent = copy.querySelector('h3').textContent;
     tabs.append(b);
     const canvas = stage.querySelector('canvas');
-    return { card, ctx: canvas.getContext('2d'), model: stage.querySelector('img'), frame: -1, since: 0, i };
+    const model = stage.querySelector('img');
+    model.src = `img/skills/${i}-18.webp`;
+    turn(model, (f) => `img/skills/${i}-${f}.webp`, 36, { period: 4.5, phase: i / 6 });
+    return { card, ctx: canvas.getContext('2d'), since: 0, i };
   });
   section.append(tabs);
 
@@ -65,9 +69,6 @@ if (!still) {
       s.ctx.setTransform(2, 0, 0, 2, 0, 0);
       s.ctx.clearRect(0, 0, 640, 460);
       scenes[s.i](s.ctx, s.i === front ? Math.max(0, (now - s.since) / 1000) : 4.5); // rAF time can be just before "since"
-      // the Blender model turns gently beside its scene (36 rendered angles)
-      const k = Math.round(17.5 + Math.sin(now / 1500 + s.i) * 17.5);
-      if (k !== s.frame) { s.frame = k; s.model.src = `img/skills/${s.i}-${String(k).padStart(2, '0')}.webp`; }
     }
     raf = requestAnimationFrame(draw);
   }

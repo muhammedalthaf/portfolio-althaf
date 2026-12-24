@@ -1,8 +1,13 @@
 // Contact avatar: the flat artwork is pushed into relief by its depth map, so it turns with the pointer.
 import * as THREE from './vendor/three.min.js';
+import { turn } from './turn.js';
 
 const box = document.querySelector('.avatar3d');
 const canvas = box.querySelector('canvas');
+box.querySelectorAll('.orb').forEach((orb, i) => {
+  const n = orb.getAttribute('src').match(/(\d)-18/)[1];
+  turn(orb, (f) => `img/skills/${n}-${f}.webp`, 36, { period: 4 + i * 0.6, phase: i / 4 });
+});
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));

@@ -113,6 +113,23 @@ def render(name, build, size, turn=18):
     bpy.ops.render.render(write_still=True)
 
 os.makedirs(OUT, exist_ok=True)
+
+def turntables(frames=24, size=240):
+    for name, eye in (('planner', 'CYAN'), ('coder', 'VIOLET'), ('reviewer', 'PINK'), ('tester', 'GREEN')):
+        s = L['setup']()
+        bot(L['WHITE'], L[eye])
+        s.render.resolution_x = s.render.resolution_y = size
+        s.cycles.samples = 24
+        s.camera.data.lens = 130
+        for f in range(frames):
+            L['ROOT'].rotation_euler = (0, 0, rad(-45 + 90 * f / (frames - 1)))
+            s.render.filepath = f'{OUT}/spin-{name}-{f:02d}.webp'
+            bpy.ops.render.render(write_still=True)
+
+if os.environ.get('SPIN'):
+    turntables()
+    print('DONE')
+    sys.exit(0)
 for name, fn in (('arrow', arrow), ('star', star), ('gear', gear), ('cube', cube), ('chip', chip), ('rocket', rocket), ('wrench', wrench),
                  ('flag', flag), ('plane', plane), ('hand', lambda: hand(False)), ('grab', lambda: hand(True))):
     render('cur-' + name, fn, 160)
