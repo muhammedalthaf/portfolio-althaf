@@ -1,5 +1,5 @@
 // AI section as a live console: pick an area, the answer is written out and its tools are "called" one by one.
-import { turn } from './turn.js';
+import { turn } from './turn.js?v=3';
 
 const section = document.getElementById('ai');
 if (!document.documentElement.classList.contains('static')) {
@@ -19,7 +19,7 @@ if (!document.documentElement.classList.contains('static')) {
       <div class="log"><p class="you"></p><p class="reply"></p><ul class="calls"></ul></div>
     </div>`;
   grid.replaceWith(console_);
-  turn(console_.querySelector('.chip3d'), (f) => `/next/img/skills/5-${f}.webp`, 36, { period: 6 });
+  turn(console_.querySelector('.chip3d'), (f) => `/next/img/skills/5-${f}.webp`, 36, { period: 6, model: '/next/models/5.glb' });
 
   const [you, reply, calls, status] = ['.you', '.reply', '.calls', 'em'].map((s) => console_.querySelector(s));
   const buttons = [...console_.querySelectorAll('button')];

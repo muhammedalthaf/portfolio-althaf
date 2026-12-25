@@ -8,7 +8,7 @@ from mathutils import Vector
 spec = importlib.util.spec_from_file_location('kit', Path(__file__).with_name('render-skill-models.py'))
 k = importlib.util.module_from_spec(spec); spec.loader.exec_module(k)
 rad = math.radians
-argv = sys.argv[sys.argv.index('--') + 1:]
+argv = sys.argv[sys.argv.index('--') + 1:] if __name__ == '__main__' else ['', '1']
 OUT = argv[0]
 FRAMES, k.SIZE, k.SAMPLES = (int(a) for a in (argv[1:] + ['36', '900', '64'][len(argv) - 1:]))
 
@@ -55,11 +55,13 @@ def desk():
     m.cyl(0.19, 0.4, (1.45, -0.12, -0.27), m.PINK if False else fabric, bevel=0.035)
     m.torus(0.12, 0.033, (1.66, -0.12, -0.27), fabric, (rad(90), 0, 0))
     for i in range(3):
-        m.ball(0.045 - i * 0.008, (1.45 + 0.05 * (i % 2), -0.12, 0.05 + i * 0.16), m.GLASS)
+        with m.part('steam', (1.45, -0.12, 0.05 + i * 0.16)):
+            m.ball(0.045 - i * 0.008, (1.45 + 0.05 * (i % 2), -0.12, 0.05 + i * 0.16), m.GLASS)
     # plant
     m.cyl(0.24, 0.38, (-1.75, 0.35, -0.28), m.WHITE, bevel=0.05)
     random.seed(11)
-    for i in range(16):
+    with m.part('sway', (-1.75, 0.35, -0.1)):
+     for i in range(16):
         a, t = i * 2.4, random.uniform(0.25, 0.8)
         o = m.ball(0.17, (-1.75 + math.cos(a) * t * 0.32, 0.35 + math.sin(a) * t * 0.32, -0.02 + random.uniform(0, 0.55)), leaf)
         o.scale = (0.55, 0.3, 1.1); o.rotation_euler = (rad(random.uniform(-35, 35)), rad(random.uniform(-35, 35)), a)
@@ -76,15 +78,17 @@ def desk():
     m.box(0.55, 1.0, 1.0, (-1.35, 0.4, -1.38), m.BLACK, 0.07)
     for i in range(3):
         m.torus(0.13, 0.022, (-1.35, -0.11, -1.1 - i * 0.29), (m.CYAN, m.VIOLET, m.PINK)[i], (rad(90), 0, 0))
-    m.text('</>', 0.55, (-1.75, -0.2, 1.25), m.CYAN, 0.07)
+    with m.part('float'):
+        m.text('</>', 0.55, (-1.75, -0.2, 1.25), m.CYAN, 0.07)
 
-s = k.setup(); desk()
-cam = s.camera
-cam.data.lens = 70
-cam.location = (0, -15, 7.2)
-cam.rotation_euler = (Vector((0, 0, -0.45)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
-for f in range(FRAMES):
-    t = f / (FRAMES - 1) if FRAMES > 1 else 0.5
-    k.ROOT.rotation_euler = (0, 0, rad(-32 + 64 * t))
-    s.render.filepath = f'{OUT}/desk-{f:02d}.webp'
-    bpy.ops.render.render(write_still=True)
+if __name__ == '__main__':
+    s = k.setup(); desk()
+    cam = s.camera
+    cam.data.lens = 70
+    cam.location = (0, -15, 7.2)
+    cam.rotation_euler = (Vector((0, 0, -0.45)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    for f in range(FRAMES):
+        t = f / (FRAMES - 1) if FRAMES > 1 else 0.5
+        k.ROOT.rotation_euler = (0, 0, rad(-32 + 64 * t))
+        s.render.filepath = f'{OUT}/desk-{f:02d}.webp'
+        bpy.ops.render.render(write_still=True)

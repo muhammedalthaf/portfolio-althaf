@@ -1,5 +1,5 @@
 // Featured projects: they launch out of the laptop, with the agents wired into it. The plain grid stays one click away.
-import { turn } from './turn.js';
+import { turn } from './turn.js?v=3';
 
 const section = document.getElementById('work');
 const still = document.documentElement.classList.contains('static') || !window.ScrollTrigger;

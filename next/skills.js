@@ -1,7 +1,7 @@
 // Technical skills: each group is a slide that comes forward out of depth, with its own animation and Blender model.
 // Without motion (or without this script) the plain grid of cards stays as it is.
 import { scenes } from './scenes.js?v=1';
-import { turn } from './turn.js';
+import { turn } from './turn.js?v=3';
 
 const section = document.getElementById('skills');
 const still = document.documentElement.classList.contains('static') || !window.ScrollTrigger;
@@ -37,7 +37,7 @@ if (!still) {
     const canvas = stage.querySelector('canvas');
     const model = show.querySelector('img');
     model.src = `/next/img/skills/${i}-18.webp`;
-    turn(model, (f) => `/next/img/skills/${i}-${f}.webp`, 36, { period: 4.5, phase: i / 6, drag: true });
+    turn(model, (f) => `/next/img/skills/${i}-${f}.webp`, 36, { period: 4.5, phase: i / 6, drag: true, model: `/next/models/${i}.glb` });
     const slide = { card, show, ctx: canvas.getContext('2d'), since: 0, i, timer: 0 };
     show.addEventListener('click', () => { if (matchMedia('(max-width:760px)').matches && !card.classList.contains('opening')) open(slide); });
     return slide;

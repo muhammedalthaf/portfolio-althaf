@@ -1,4 +1,4 @@
-import * as THREE from './vendor/three.min.js';
+import * as THREE from './vendor/three.min.js?v=3';
 
 // Models are built in code from simple shapes, so there are no model files to download or license.
 const canvas = document.getElementById('model');

@@ -1,9 +1,16 @@
 // Turns a Blender render: swaps the still image for a canvas that plays its pre-rendered angles back and forth.
-export function turn(img, url, count, { period = 5, phase = 0, drag = false } = {}) {
+export function turn(img, url, count, { period = 5, phase = 0, drag = false, model } = {}) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   new IntersectionObserver(async ([e], observer) => {
     if (!e.isIntersecting) return;
     observer.disconnect();
+    if (model) { // the real 3D model; the pre-rendered frames remain the fallback
+      try {
+        const { live } = await import('./live.js?v=3');
+        await live(img, model, { period: period * 1.6, phase, drag });
+        return;
+      } catch (error) { console.warn('live 3D unavailable, using frames', error); }
+    }
     // wait for every angle first, so the movement never stutters
     const frames = Array.from({ length: count }, (_, i) => Object.assign(new Image(), { src: url(String(i).padStart(2, '0')) }));
     if ((await Promise.all(frames.map((f) => f.decode().then(() => true, () => false)))).includes(false)) return;

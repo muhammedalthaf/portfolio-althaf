@@ -1,5 +1,5 @@
 // About: a 3D workstation beside the bio, which lights up word by word. Every word stays readable the whole time.
-import { turn } from './turn.js';
+import { turn } from './turn.js?v=3';
 const section = document.getElementById('about');
 const bio = section.querySelector('.bio');
 const row = document.createElement('div');
@@ -12,7 +12,7 @@ desk.innerHTML = '<img src="/next/img/about/desk-18.webp" alt="3D developer work
 const chips = ['Healthcare', 'Fintech', 'Satellite telecom', 'Vehicle telematics', 'Enterprise']
   .map((name) => desk.querySelector('ul').appendChild(Object.assign(document.createElement('li'), { textContent: name })));
 row.append(desk, bio);
-turn(desk.querySelector('img'), (f) => `/next/img/about/desk-${f}.webp`, 36, { period: 7, drag: true });
+turn(desk.querySelector('img'), (f) => `/next/img/about/desk-${f}.webp`, 36, { period: 7, drag: true, model: '/next/models/desk.glb' });
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('static')) {
   // wrap each word, keeping elements such as the years counter in place

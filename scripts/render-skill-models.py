@@ -1,8 +1,8 @@
 """Models and renders the six Technical Skills objects.
 Run: blender -b --factory-startup -P scripts/render-skill-models.py -- <outdir> [frames] [size] [samples]
 """
-import bpy, bmesh, math, random, sys
-from mathutils import Vector
+import bpy, bmesh, contextlib, math, random, sys
+from mathutils import Matrix, Vector
 
 argv = sys.argv[sys.argv.index('--') + 1:] if __name__ == '__main__' else ['', '1', '160', '40']
 OUT = argv[0]
@@ -40,6 +40,23 @@ def adopt(o, m=None):
     if m: o.data.materials.append(m)
     o.parent = ROOT
     return o
+
+@contextlib.contextmanager
+def part(kind, pivot=(0, 0, 0)):
+    """Groups what is built inside under a named node, so the live viewer can move it. Renders are unaffected."""
+    global ROOT
+    outer = ROOT
+    node = bpy.data.objects.new(f'a_{kind}_{len(bpy.data.objects)}', None); bpy.context.collection.objects.link(node)
+    node.parent = outer; node.location = pivot; bpy.context.view_layer.update()
+    before = set(bpy.data.objects)
+    ROOT = node
+    try:
+        yield
+    finally:
+        ROOT = outer
+        for o in set(bpy.data.objects) - before:
+            if o.parent == node:
+                o.matrix_parent_inverse = Matrix.Translation(-Vector(pivot))
 
 def smooth(o):
     for p in o.data.polygons: p.use_smooth = True
@@ -132,15 +149,20 @@ def frontend():
     for i, m in enumerate((PINK, COPPER, GREEN)): ball(0.055, (-2.0 + i * 0.19, 0.14, 1.52), m)
     slab(4.1, 0.03, 0.02, (0, 0.14, 1.34), VIOLET, 0.01)
     # floating glass panels in front of the screen
-    slab(1.7, 1.9, 0.07, (-1.45, -0.55, 0.1), GLASS, 0.14)
-    for i, (w, m) in enumerate(((1.2, CYAN), (0.9, WHITE), (1.3, WHITE), (0.7, VIOLET), (1.05, WHITE))):
-        slab(w, 0.1, 0.05, (-2.1 + w / 2, -0.64, 0.75 - i * 0.3), m, 0.045)
-    slab(1.9, 1.15, 0.07, (1.35, -0.9, 0.75), GLASS, 0.12)
-    for i, h in enumerate((0.3, 0.55, 0.42, 0.8, 0.66)):
-        slab(0.2, h, 0.1, (0.72 + i * 0.31, -0.98, 0.3 + h / 2), (CYAN, VIOLET)[i % 2], 0.05)
-    slab(1.55, 0.55, 0.2, (0.95, -1.15, -0.55), VIOLET, 0.27)
-    ball(0.2, (1.42, -1.3, -0.55), WHITE)
-    text('</>', 0.85, (-0.05, -1.1, 0.25), CYAN, 0.09)
+    with part('bob'):
+        slab(1.7, 1.9, 0.07, (-1.45, -0.55, 0.1), GLASS, 0.14)
+        for i, (w, m) in enumerate(((1.2, CYAN), (0.9, WHITE), (1.3, WHITE), (0.7, VIOLET), (1.05, WHITE))):
+            slab(w, 0.1, 0.05, (-2.1 + w / 2, -0.64, 0.75 - i * 0.3), m, 0.045)
+    with part('bob'):
+        slab(1.9, 1.15, 0.07, (1.35, -0.9, 0.75), GLASS, 0.12)
+        for i, h in enumerate((0.3, 0.55, 0.42, 0.8, 0.66)):
+            with part('grow', (0.72 + i * 0.31, -0.98, 0.3)):
+                slab(0.2, h, 0.1, (0.72 + i * 0.31, -0.98, 0.3 + h / 2), (CYAN, VIOLET)[i % 2], 0.05)
+    with part('bob'):
+        slab(1.55, 0.55, 0.2, (0.95, -1.15, -0.55), VIOLET, 0.27)
+        ball(0.2, (1.42, -1.3, -0.55), WHITE)
+    with part('bob'):
+        text('</>', 0.85, (-0.05, -1.1, 0.25), CYAN, 0.09)
 
 def backend():
     box(2.7, 1.9, 0.22, (0, 0, 1.75), GRAPHITE, 0.08); box(2.7, 1.9, 0.22, (0, 0, -1.75), GRAPHITE, 0.08)
@@ -159,8 +181,10 @@ def backend():
     for k, (m, x) in enumerate(((CYAN, 1.3), (VIOLET, 1.3), (PINK, -1.3))):
         s = 1 if x > 0 else -1
         cable([(x * 0.9, 0.2, 1.0 - k * 0.7), (s * 1.95, -0.3, 0.6 - k * 0.7), (s * 2.0, 0.2, -1.0 - k * 0.3), (s * 1.0, 0.6, -1.85)], 0.055, m)
-    gear(0.62, 12, 0.2, (-1.95, -0.75, 1.25), CHROME)
-    gear(0.42, 9, 0.2, (-2.3, -0.75, 0.3), COPPER)
+    with part('spin', (-1.95, -0.75, 1.25)):
+        gear(0.62, 12, 0.2, (-1.95, -0.75, 1.25), CHROME)
+    with part('unspin', (-2.3, -0.75, 0.3)):
+        gear(0.42, 9, 0.2, (-2.3, -0.75, 0.3), COPPER)
 
 def devops():
     # cloud: overlapping spheres fused into one smooth surface
@@ -172,7 +196,8 @@ def devops():
     cloud = bpy.context.object
     mod = cloud.modifiers.new('remesh', 'REMESH'); mod.mode = 'VOXEL'; mod.voxel_size = 0.045; mod.use_smooth_shade = True
     mod = cloud.modifiers.new('soft', 'SMOOTH'); mod.iterations = 8; mod.factor = 0.6
-    adopt(cloud, mat('cloud', 'd5dcff', 0.1, 0.22, glow=0.06, coat=1.0))
+    with part('float'):
+        adopt(cloud, mat('cloud', 'd5dcff', 0.1, 0.22, glow=0.06, coat=1.0))
     def container(x, y, z, m):
         box(1.3, 0.8, 0.68, (x, y, z), m, 0.03)
         for j in range(9):
@@ -185,7 +210,8 @@ def devops():
         cable([(x, -0.1, -1.2), (x * 1.25, -0.2, -0.2), (x * 0.85, -0.1, 0.75)], 0.04, m)
         ball(0.11, (x * 1.25, -0.2, -0.2), m)
     # continuous delivery loop
-    torus(0.36, 0.07, (-0.34, -0.95, 0.45), CYAN, (rad(90), 0, 0)); torus(0.36, 0.07, (0.34, -0.95, 0.45), VIOLET, (rad(90), 0, 0))
+    with part('bob'):
+        torus(0.36, 0.07, (-0.34, -0.95, 0.45), CYAN, (rad(90), 0, 0)); torus(0.36, 0.07, (0.34, -0.95, 0.45), VIOLET, (rad(90), 0, 0))
 
 def database():
     for i in range(3):
@@ -202,7 +228,8 @@ def database():
     for i in range(9):
         a = i / 9 * math.tau + 0.3
         p = (2.15 * math.cos(a), 2.15 * math.sin(a) * 0.7, random.uniform(-1.1, 1.4))
-        box(0.25, 0.25, 0.25, p, (CYAN, GLASS, VIOLET)[i % 3], 0.06, (random.random(), random.random(), random.random()))
+        with part('turn'):
+            box(0.25, 0.25, 0.25, p, (CYAN, GLASS, VIOLET)[i % 3], 0.06, (random.random(), random.random(), random.random()))
     cable([(-1.3, -0.3, -1.3), (-1.9, -0.8, -0.6), (-1.75, -0.7, 0.6), (-1.0, -0.5, 1.3)], 0.045, PINK)
 
 def mobile():
@@ -218,9 +245,11 @@ def mobile():
         slab(0.4, 0.4, 0.09, (-0.55 + (i % 3) * 0.55, -0.23, 0.12 - (i // 3) * 0.55), m, 0.11)
     slab(1.55, 0.34, 0.06, (0, -0.23, -1.58), GLASS, 0.16)
     # notifications lifting off the screen
-    slab(1.5, 0.55, 0.09, (1.45, -0.9, 0.75), GLASS, 0.18); ball(0.14, (0.93, -0.98, 0.75), PINK)
-    slab(0.75, 0.08, 0.03, (1.6, -0.97, 0.84), WHITE, 0.035); slab(0.55, 0.07, 0.03, (1.5, -0.97, 0.66), CYAN, 0.03)
-    slab(0.72, 0.72, 0.2, (-1.55, -0.8, -0.55), BLUE, 0.2); text('✓', 0.55, (-1.55, -0.93, -0.55), WHITE, 0.04)
+    with part('bob'):
+        slab(1.5, 0.55, 0.09, (1.45, -0.9, 0.75), GLASS, 0.18); ball(0.14, (0.93, -0.98, 0.75), PINK)
+        slab(0.75, 0.08, 0.03, (1.6, -0.97, 0.84), WHITE, 0.035); slab(0.55, 0.07, 0.03, (1.5, -0.97, 0.66), CYAN, 0.03)
+    with part('bob'):
+        slab(0.72, 0.72, 0.2, (-1.55, -0.8, -0.55), BLUE, 0.2); text('✓', 0.55, (-1.55, -0.93, -0.55), WHITE, 0.04)
     torus(2.3, 0.018, (0, 0.2, 0), CYAN, (rad(62), rad(-18), 0))
 
 def ai():
@@ -250,13 +279,14 @@ def ai():
     for o in set(bpy.data.objects) - before: o.parent = tilt
     tilt.rotation_euler = (rad(20), 0, rad(45)); tilt.location.z = -0.15
     # neural network hovering above the chip
-    layers = [[(x, 0, z) for z in zs] for x, zs in ((-1.35, (0.45, 1.05, 1.65)), (0, (0.25, 0.8, 1.35, 1.9)), (1.35, (0.75, 1.4)))]
-    for a, b in zip(layers, layers[1:]):
-        for p in a:
-            for q in b: cable([p, q], 0.011, VIOLET)
-    for n, layer in enumerate(layers):
-        for p in layer:
-            ball(0.15, p, (CYAN, GLASS, GREEN)[n]); torus(0.21, 0.016, p, CHROME, (rad(90), 0, 0))
+    with part('float'):
+      layers = [[(x, 0, z) for z in zs] for x, zs in ((-1.35, (0.45, 1.05, 1.65)), (0, (0.25, 0.8, 1.35, 1.9)), (1.35, (0.75, 1.4)))]
+      for a, b in zip(layers, layers[1:]):
+          for p in a:
+              for q in b: cable([p, q], 0.011, VIOLET)
+      for n, layer in enumerate(layers):
+          for p in layer:
+              ball(0.15, p, (CYAN, GLASS, GREEN)[n]); torus(0.21, 0.016, p, CHROME, (rad(90), 0, 0))
 
 # ---------------------------------------------------------------- render
 MODELS = [frontend, backend, devops, database, mobile, ai]   # same order as the cards on the page
