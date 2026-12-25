@@ -34,7 +34,11 @@ function frame(now) {
   }
   renderer.render(scene, camera);
 }
-const resize = () => renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+const resize = () => {
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+  camera.aspect = canvas.clientWidth / canvas.clientHeight || 2 / 3;
+  camera.updateProjectionMatrix();
+};
 
 new IntersectionObserver(async ([e], observer) => {
   if (!e.isIntersecting) return;
