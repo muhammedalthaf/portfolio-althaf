@@ -99,3 +99,7 @@ addEventListener('click', (e) => {
   const el = document.querySelector(link.hash);
   scrollTo(0, (el.closest('.pin-spacer') || el).getBoundingClientRect().top + scrollY);
 });
+
+// the floating WhatsApp and call buttons step aside once the full ones are on screen
+const reach = document.querySelector('.reach');
+if (reach) new IntersectionObserver(([e]) => reach.classList.toggle('seen', e.isIntersecting)).observe(reach);
