@@ -1,5 +1,4 @@
 // Contact avatar: the flat artwork is pushed into relief by its depth map, so it turns with the pointer.
-import * as THREE from './vendor/three.min.js?v=3';
 import { turn } from './turn.js?v=3';
 
 const box = document.querySelector('.avatar3d');
@@ -9,12 +8,7 @@ box.querySelectorAll('.orb').forEach((orb, i) => {
   turn(orb, (f) => `/next/img/skills/${n}-${f}.webp`, 36, { period: 4 + i * 0.6, phase: i / 4, model: `/next/models/${n}.glb` });
 });
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // show the artwork's colours untouched
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(28, 2 / 3, 0.1, 50);
-camera.position.z = 6.4;
+let THREE, renderer, scene, camera; // set up once the section is near
 
 const load = (src) => new THREE.TextureLoader().loadAsync(src);
 let mesh, px = 0, py = 0, x = 0, y = 0;
@@ -43,6 +37,13 @@ const resize = () => {
 new IntersectionObserver(async ([e], observer) => {
   if (!e.isIntersecting) return;
   observer.disconnect();
+  THREE = await import('./vendor/three.min.js?v=3');
+  renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // show the artwork's colours untouched
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(28, 2 / 3, 0.1, 50);
+  camera.position.z = 6.4;
   const [map, depth] = await Promise.all([load('/next/img/avatar.webp'), load('/next/img/avatar-depth.png')]);
   mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 3.15, 200, 300), new THREE.ShaderMaterial({
     transparent: true,

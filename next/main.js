@@ -30,7 +30,6 @@ if (reduce || !window.gsap) {
   gsap.timeline({ defaults: { ease: 'power3.out', duration: 1.2 } })
     .from('.floor, .ring', { opacity: 0, scale: 0.6 })
     .from('.giant span', { opacity: 0, z: -900, rotationX: 70, stagger: 0.15 }, 0.2)
-    .from('.person img', { opacity: 0, y: 140, scale: 0.85 }, 0.5)
     .from('.chip', { opacity: 0, z: 700, rotationY: () => gsap.utils.random(-80, 80), stagger: 0.14 }, 0.9);
 
   // 2. Mouse tilt: nearer layers move further than distant ones

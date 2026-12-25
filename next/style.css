@@ -431,3 +431,10 @@ body:has(#contact .reach.seen) .quick{opacity:0;visibility:hidden}
 }
 .sdlc header,.story header{position:static;top:auto;margin:0}
 @media (max-width:900px){.story header{position:relative;z-index:2}}
+
+/* The hero photo shows as soon as it arrives (no fade from invisible); it only rises into place */
+.person img{animation:arrive 1.1s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes arrive{from{translate:0 70px;scale:.94}}
+@media (prefers-reduced-motion:reduce){.person img{animation:none}}
+/* keep the model buttons clear of the floating call and WhatsApp buttons */
+@media (max-width:760px){#skills3d .panel button{margin-inline:0}#skills3d .panel{padding-inline:58px}}
