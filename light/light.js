@@ -40,13 +40,16 @@ function makeScene(section) {
       const frame = new Image();
       frame.decoding = 'async';
       frame.fetchPriority = 'low';
-      frame.onload = update;
+      frame.onload = () => {
+        if (awaitingPose) update();
+      };
       frame.src = poster.src.replace('-0.webp', '-' + i + '.webp');
       frames.push(frame);
     }
   }
 
   let previous = 0;
+  let awaitingPose = false;
   function paint(progress) {
     const pose = progress * 10;
     if (section.id === 'contact' && pose === 10 && frames[10]?.naturalWidth && canvas.width !== frames[10].naturalWidth) {
@@ -56,6 +59,7 @@ function makeScene(section) {
     const low = Math.floor(pose);
     const high = Math.ceil(pose);
     const drawable = pose && frames[low]?.naturalWidth && frames[high]?.naturalWidth;
+    awaitingPose = pose > 0 && !drawable;
     if (!drawable) {
       if (previous) {
         canvas.hidden = true;
@@ -122,8 +126,9 @@ function draw() {
 
   scenes.forEach(({section, figure, copy, prepare, paint}, i) => {
     const rect = rects[i];
-    if (Math.abs(active - i) < 2) prepare();
+
     if (reduced.matches || rect.height > height + 2 || rect.top >= height || rect.bottom <= 0) {
+      if (!figure.style.transform) return;
       figure.style.transform = copy.style.transform = '';
       figure.style.opacity = copy.style.opacity = '';
       paint(0);
@@ -131,6 +136,9 @@ function draw() {
     }
     const distance = rect.top / rect.height;
     const amount = Math.abs(distance);
+    // Keep resting views still until a gesture. A scroll can expose two
+    // scenes at once, so also start the incoming frames at the leading edge.
+    if (amount > .001) prepare();
     const travel = ease((amount - .10) / .70);
     const arc = Math.sign(distance) * travel;
     const x = arc * innerWidth * (stacked.matches ? .40 : .095);
@@ -140,7 +148,7 @@ function draw() {
     figure.style.opacity = 1 - ease((amount - .43) / .29);
     copy.style.transform = 'translateY(' + (-rect.top * .84) + 'px)';
     copy.style.opacity = 1 - ease(i === active ? (amount - .33) / .24 : 1);
-    paint(Math.max(ease(amount / .57), scenes[i].preview || 0));
+    paint(amount > .72 ? 0 : Math.max(ease(amount / .57), scenes[i].preview || 0));
   });
 }
 const modelLinks = {
@@ -187,7 +195,9 @@ for (const scene of scenes) {
     }
     animation = requestAnimationFrame(frame);
   }
+  control.onfocus = () => scene.prepare();
   control.onpointerdown = e => {
+    scene.prepare();
     reset();
     start = e.clientX;
     dragged = false;
@@ -211,11 +221,23 @@ for (const scene of scenes) {
     if (e.detail && dragged) return;
     reset();
     if (scene.section.id === 'contact' || reduced.matches || navigator.connection?.saveData) action();
-    else play(0);
+    else {
+      scene.prepare();
+      play(0);
+    }
   };
 }
 $('#prev').onclick = () => sections[active === 0 ? last : active - 1].scrollIntoView();
 $('#next').onclick = () => sections[active === last ? 0 : active + 1].scrollIntoView();
+// Warm the first moving frames on input, keeping the initial request
+// budget for the page, the font and the still images.
+function warmTransition(direction) {
+  scenes[active]?.prepare();
+  scenes[active + direction]?.prepare();
+}
+addEventListener('touchstart', () => {
+  if (!dialog.open) warmTransition(active === last ? -1 : 1);
+}, {passive:true});
 addEventListener('scroll', update, {passive:true});
 addEventListener('resize', update);
 reduced.addEventListener('change', update);
@@ -230,6 +252,7 @@ function cancelSettle() {
 }
 addEventListener('wheel', event => {
   if (dialog.open || reduced.matches || !fine.matches || event.ctrlKey || !event.deltaY) return;
+  warmTransition(Math.sign(event.deltaY));
   if (origin === undefined) origin = active;
   clearTimeout(settleTimer);
   settleTimer = setTimeout(() => {

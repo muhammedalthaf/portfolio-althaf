@@ -68,7 +68,35 @@ def orb(pos,scale,m):
     o.scale = scale
     return o
 
+def grain(material, scale, strength, distance):
+    tree = material.node_tree
+    noise = tree.nodes.new('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value = scale
+    bump = tree.nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = strength
+    bump.inputs['Distance'].default_value = distance
+    tree.links.new(noise.outputs['Fac'], bump.inputs['Height'])
+    tree.links.new(bump.outputs['Normal'], tree.nodes['Principled BSDF'].inputs['Normal'])
+
 def tv():
+    # Keep the screen smooth. Only the moulded plastic and paper have a grain.
+    grain(red, 180, .24, .003)
+    grain(ivory, 215, .22, .002)
+    grain(white, 90, .28, .005)
+    page = k.mat('Page edges','cba77e',rough=.84)
+    red.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = .18
+    glass.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .092
+    # Studio window reflected in the glass and chrome, outside the shot.
+    window = k.mat('Window','e1ebff',glow=1.1)
+    for i in range(3):
+        for j in range(2):
+            pane = box(.74,.03,1.14,(-5.3+i*.82,-6.8,1.65+j*1.22),window,.01)
+            pane.visible_camera = pane.visible_shadow = pane.visible_diffuse = False
+            pane.parent = None
+    s.world.node_tree.nodes['Background'].inputs[0].default_value = (.33,.34,.36,1)
+    s.view_settings.view_transform = 'AgX'
+    s.view_settings.look = 'AgX - Medium High Contrast'
+    s.view_settings.exposure = .35
     for z, h, width, angle, cover, title, printing in [
         (0,.43,4.24,-7,ink,'SYSTEMS DESIGN',ivory),
         (.43,.32,4,3,ivory,'THE CREATIVE MIND',black)]:
@@ -76,6 +104,8 @@ def tv():
             for dz in (.03,h-.03):
                 box(width,2.38,.06,(0,0,dz),cover,.02)
             box(width-.09,2.29,h-.08,(0,.02,h/2),white,.012)
+            for i in range(1,12):
+                box(width-.085,2.293,.004 if i%4 else .009,(0,.02,.04+(h-.08)*i/12),page,.001)
             box(width,.14,h,(0,-1.13,h/2),cover,.06)
             label(title,h*.43,(-.63,-1.205,h/2),printing)
             for x in [1.50,1.56,1.62,1.74]:
@@ -108,6 +138,10 @@ def tv():
         for i in range(5):
             box(.109,.02,.099,(x+side*(i+1)*.106,-1.31,z+[-.414,-.414,-.316,-.316,-.217][i]),led,.008)
     box(.109,.02,.099,(x,-1.31,z-.414),led,.008)
+    # Fine scan lines on the illuminated eyes.
+    for i in range(14):
+        for side in (-1,1):
+            box(.101,.001,.004,(x+side*.322,-1.322,z+.066+i*.029),ink,0)
     for n in range(2):
         dz = z+.694-n*.62
         for r,y,m in [(.287,-1.101,black),(.256,-1.14,chrome),(.217,-1.186,ink),(.18,-1.235,chrome)]:
@@ -115,6 +149,9 @@ def tv():
         for i in range(22):
             a = (i-10.5)*.23
             box(.009,.01,.028,(1.34+sin(a)*.268,-1.14,dz+cos(a)*.268),white,.003,(0,a,0))
+        for i in range(36):
+            a = i*pi/18
+            box(.013,.066,.013,(1.34+.218*sin(a),-1.189,dz+.218*cos(a)),chrome,.003,(0,a,0))
         box(.05,.056,.326,(1.34,-1.283,dz),ink,.016,(0,deg(42-75*n),0))
     for j in range(9):
         slab(.50,.037,.018,(1.34,-1.103,1.85-j*.061),black,.018)
@@ -122,13 +159,24 @@ def tv():
     ball(.031,(1.13,-1.139,1.2),led)
     label('ALTHAF',.085,(1.43,-1.11,1.20),ink)
     for i in range(11):
-        box(.02,.042,.86,(1.913,-.28+i*.094,2.62),wine,.009)
+        y = -.28+i*.094
+        box(.02,.054,.89,(1.913,y,2.62),wine,.009)
+        box(.015,.033,.85,(1.918,y,2.62),ink,.007)
+    # Back cover seam, fasteners and telescopic aerial joints
+    box(.012,.018,2.05,(1.915,.743,z),wine,.004)
+    for y in (-.35,.67):
+        for h in (1.29,3.15):
+            cyl(.036,.012,(1.916,y,h),wine,(0,pi/2,0),.004)
+            cyl(.022,.016,(1.92,y,h),chrome,(0,pi/2,0),.003)
+    ring(.326,.031,(.02,.37,3.55),chrome)
     orb((.02,.37,3.47),(.39,.39,.2),black)
     for sign,dx,dz in [(-1,1.33,1.15),(1,.89,1.35)]:
         a = Vector((sign*.115,.37,3.55))
         b = Vector((sign*dx,.39,3.55+dz))
         for t,r,m in [(1,.019,chrome),(.55,.029,chrome),(.21,.045,ink)]:
             wire([a,a.lerp(b,t)],r,m)
+        for t in [.22,.56,.94]:
+            wire([a.lerp(b,t),a.lerp(b,t+.033)],.038,chrome)
         ball(.061,b,ink)
     return 2.19, 6.85, 15, -28
 
