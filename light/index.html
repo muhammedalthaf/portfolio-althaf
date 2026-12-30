@@ -9,8 +9,8 @@
   <link rel="icon" href="data:,">
   <link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="frames/tv-0.webp" as="image">
-  <link rel="stylesheet" href="light.css">
-  <script defer src="light.js"></script>
+  <link rel="stylesheet" href="light.css?v=2">
+  <script defer src="light.js?v=2"></script>
 </head>
 <body>
   <svg width="0" height="0" class="icons" aria-hidden="true">
@@ -51,7 +51,7 @@
         <p>I’m based in Kerala, India. At Digital-01, I lead AI projects and build web and mobile apps. My work spans healthcare, finance, satellite networks and fleet tracking.</p>
         <div class="actions"><button class="pill" data-panel="skills">Skills &amp; tools</button><button data-panel="ai">AI work</button></div>
       </div>
-      <figure><img src="frames/desk-0.webp" alt="A laptop on a wooden desk with a phone, a plant and a cup of coffee"></figure>
+      <figure><img src="frames/desk-0.webp?v=2" alt="A laptop on a wooden desk with a phone, a plant and a cup of coffee"></figure>
     </section>
     <section id="agentix" data-bg="#fff0d6">
       <div class="copy">
@@ -82,13 +82,24 @@
     </section>
     <section id="contact" data-bg="#ffe5d9">
       <div class="copy">
-        <p class="kicker">Contact</p>
-        <h2>Let’s talk<span>.</span></h2>
-        <p><a href="mailto:muhammedalthaf.althaf@gmail.com">muhammedalthaf.althaf@gmail.com</a><br><a href="tel:+917907264669">+91 79072 64669</a></p>
-        <div class="actions"><button class="pill" data-panel="message">Write an email</button><a href="https://wa.me/917907264669">WhatsApp <svg class="diagonal"><use href="#arrow"/></svg></a></div>
-        <div class="social"><a href="https://linkedin.com/in/dev-muhammed-althaf">LinkedIn</a><a href="https://github.com/muhammedalthaf">GitHub</a></div>
+        <div id="contact-info">
+          <p class="kicker">Contact</p>
+          <h2>Let’s talk<span>.</span></h2>
+          <p><a href="mailto:muhammedalthaf.althaf@gmail.com">muhammedalthaf.althaf@gmail.com</a><br><a href="tel:+917907264669">+91 79072 64669</a></p>
+          <div class="actions"><button class="pill" data-panel="message">Write an email</button><a href="https://wa.me/917907264669">WhatsApp <svg class="diagonal"><use href="#arrow"/></svg></a></div>
+          <div class="social"><a href="https://linkedin.com/in/dev-muhammed-althaf">LinkedIn</a><a href="https://github.com/muhammedalthaf">GitHub</a></div>
+        </div>
+        <div id="call-panel" hidden>
+          <p class="kicker" role="status"><span>Dialling Althaf</span></p>
+          <div class="readout" aria-hidden="true"><span id="entered"></span><span id="pending"></span></div>
+          <div class="actions">
+            <a class="pill" id="call" hidden>Call Althaf <svg class="diagonal"><use href="#arrow"/></svg></a>
+            <button type="button" class="pill" id="skip">Skip animation</button>
+            <button type="button" id="cancel">Back to contact</button>
+          </div>
+        </div>
       </div>
-      <figure><img loading="lazy" src="frames/phone-0.webp" alt="A red rotary phone with a coiled cord"></figure>
+      <figure><img loading="lazy" src="frames/phone-0.webp?v=2" alt="A red rotary phone with a coiled cord"></figure>
     </section>
   </main>
   <footer>

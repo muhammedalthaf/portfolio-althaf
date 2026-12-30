@@ -170,8 +170,9 @@ def desk():
             for i,m in enumerate([red,gold,leaf]):
                 cyl(.042,.012,(-1.06+i*.116,-.076,1.502),m,front,.004)
             slab(1.34,.097,.012,(.09,-.074,1.502),chrome,.04)
-            label('Agentix',.4,(0,-.086,.86),white)
-            label('DISCOVER    /    DESIGN    /    BUILD',.075,(0,-.087,.51),ivory)
+            label('Muhammed',.29,(0,-.086,1.04),white)
+            label('Althaf.',.36,(0,-.086,.735),gold)
+            label('FULL STACK DEVELOPER  /  AI ENGINEER',.081,(0,-.087,.37),ivory)
             actions.append(lambda t:setattr(lid.rotation_euler,'x',deg(-14+103*t)))
     mug(1.79,-.56,1.77)
     with group((-1.87,.42,1.77)):
@@ -352,7 +353,11 @@ for i in range(int(start),int(end)+1):
     for animate in actions:
         animate(t)
     angle = deg(tilt+12*t)
-    k.ROOT.rotation_euler.z = deg(turn+(-48 if name=="van" else 48)*t)
+    if name == "phone":
+        # End face-on, leaving room above the cradle for the lifted receiver.
+        angle = deg(tilt + 22*t)
+        height = 1.53 + .49*t
+    k.ROOT.rotation_euler.z = deg(turn+{"van":-48, "phone":26}.get(name,48)*t)
     s.camera.location = (0,-cos(angle)*width*2.18,height+sin(angle)*width*2.18)
     s.camera.rotation_euler = (deg(90)-angle,0,0)
     s.render.filepath = str(Path.cwd() / 'light' / 'frames' / f'{name}-{i}.webp')

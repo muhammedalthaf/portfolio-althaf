@@ -130,7 +130,7 @@ figure canvas[hidden]{display:none}
 }
 .inspect{position:absolute;inset:auto;width:80%;aspect-ratio:1;border-radius:20%;touch-action:pan-y pinch-zoom;pointer-events:auto;cursor:grab}
 .inspect:active{cursor:grabbing}
-@media(prefers-reduced-motion:reduce){.inspect{display:none}}
+
 @media(max-width:370px){
   .actions{gap:14px;font-size:13px}
   .controls button{width:38px;height:38px}
@@ -152,3 +152,57 @@ figure canvas[hidden]{display:none}
   header:before,footer:before{content:"";position:absolute;inset:-1em calc(-1 * var(--pad));z-index:-1;background:var(--base)}
 }
 #contact figure :is(img,canvas){mask-image:linear-gradient(transparent,black 4% 95%,transparent),linear-gradient(90deg,transparent,black 9% 92%,transparent);mask-composite:intersect}
+
+/* Each model has a tap action and can also be dragged for a closer look. */
+
+.cue{
+  position:absolute;right:4%;bottom:4%;padding:.75em 1.15em;
+  display:flex;align-items:center;gap:.45em;font-size:clamp(12px,1vw,16px);
+  border-radius:3em;font-weight:700;color:var(--ink);background:#fffaf0;
+  box-shadow:0 6px 24px #42130024,0 1px 3px #42130012;
+  opacity:0;transform:translateY(6px);transition:.2s;
+}
+.cue svg{color:var(--accent)}
+.inspect:is(:hover,:focus-visible) .cue,#contact .cue{opacity:1;transform:none}
+.inspect[hidden],#call-panel [hidden]{display:none}
+#contact .copy{display:grid;align-items:center}
+#contact-info,#call-panel{grid-area:1/1}
+#contact-info[inert]{visibility:hidden}
+.readout{font-size:min(5.1vw,8.5svh,85px);letter-spacing:-.048em;word-spacing:.06em;font-weight:720;line-height:1.2;font-variant-numeric:tabular-nums;white-space:pre}
+#pending{color:#aa7164;letter-spacing:.03em}
+#call-panel .actions{margin-top:2em}
+#call{background:#096046}
+#call:hover{background:#084533}
+.dial-overlay{display:block;position:absolute;width:100%;aspect-ratio:1;container-type:inline-size}
+.dial{
+  position:absolute;left:50%;top:59.91%;width:28.2%;aspect-ratio:1;translate:-50% -50%;
+  border-radius:50%;transform:scaleY(.982);
+  background:radial-gradient(circle at 38% 30%,#504d4b,#242326 65%,#111114);
+  box-shadow:inset 0 .1cqw .38cqw #fff7,0 .16cqw .35cqw #30140569;
+}
+.wheel{position:absolute;inset:0;will-change:transform}
+.wheel span,.hub{
+  position:absolute;translate:-50% -50%;width:16.5%;aspect-ratio:1;display:grid;place-items:center;
+  border-radius:50%;background:linear-gradient(#fff9ee,#fff);color:#222;
+  font-size:2.55cqw;font-weight:800;line-height:1;letter-spacing:0;
+  border:.31cqw solid #bcb4aa;box-shadow:0 0 .24cqw #0009,inset 0 .13cqw .25cqw #68391340;
+}
+.wheel .lit{background:#ff632d;border-color:#ffc284;color:white;box-shadow:0 0 1.5cqw #fe6426}
+.hub{
+  left:50%;top:50%;width:51%;border:.92cqw solid #d59a53;
+  font-size:2.3cqw;background:radial-gradient(#fffdf1,#ffefd1);
+  box-shadow:inset 0 .16cqw .4cqw #b67728,0 .21cqw .55cqw #090707b8;
+}
+.dial:after{
+  content:"";position:absolute;top:54%;right:-4%;width:16%;height:7%;border-radius:.5cqw;
+  background:linear-gradient(#fff,#b0a797 40%,#dbd3c9 80%,#fff);box-shadow:0 .2cqw .36cqw #111b;
+}
+@media(hover:none){.cue{opacity:1;transform:none}}
+@media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
+  .readout{font-size:9.6vw}
+  .cue{bottom:3%;right:0}
+}
+@media(max-width:370px),(max-height:430px){#call-panel .actions{font-size:12px;gap:12px}}
+.dial-overlay[hidden]{display:none}
+.dial-overlay[href] .hub{pointer-events:auto;cursor:pointer;color:#096046}
+.dial-overlay:not([href]) .hub{font-size:5cqw}

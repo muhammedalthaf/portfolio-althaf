@@ -34,8 +34,8 @@ function makeScene(section) {
   const ctx = canvas.getContext('2d');
   figure.append(canvas);
 
-  function prepare() {
-    if (!ctx || reduced.matches || navigator.connection?.saveData || frames.length > 1) return;
+  function prepare(explicit = false) {
+    if (!ctx || reduced.matches || (!explicit && navigator.connection?.saveData) || frames.length > 1) return;
     for (let i = 1; i <= 10; i++) {
       const frame = new Image();
       frame.decoding = 'async';
@@ -49,6 +49,10 @@ function makeScene(section) {
   let previous = 0;
   function paint(progress) {
     const pose = progress * 10;
+    if (section.id === 'contact' && pose === 10 && frames[10]?.naturalWidth && canvas.width !== frames[10].naturalWidth) {
+      canvas.width = canvas.height = frames[10].naturalWidth;
+      previous = 0;
+    }
     const low = Math.floor(pose);
     const high = Math.ceil(pose);
     const drawable = pose && frames[low]?.naturalWidth && frames[high]?.naturalWidth;
@@ -75,7 +79,7 @@ function makeScene(section) {
     canvas.hidden = false;
     poster.style.visibility = 'hidden';
   }
-  return { section, figure, copy: section.querySelector('.copy'), prepare, paint };
+  return { section, figure, copy: section.querySelector('.copy'), prepare, paint, frames };
 }
 
 const scenes = sections.map(makeScene);
@@ -96,6 +100,7 @@ function draw() {
   for (let i = 1; i <= last; i++) if (rects[i].top <= height / 2) current = i;
   if (current !== active) {
     active = current;
+    if (active !== last && !$('#call-panel').hidden) closePhone(false);
     $('output b').textContent = String(active + 1).padStart(2, '0');
     $('#hint').href = '#' + sections[active === last ? 0 : active + 1].id;
     $('#hint span').textContent = active === last ? 'Back to top' : 'Scroll to explore';
@@ -138,15 +143,27 @@ function draw() {
     paint(Math.max(ease(amount / .57), scenes[i].preview || 0));
   });
 }
-// Play the complete movement independently of scroll speed. Native vertical
+const modelLinks = {
+  home: ['Meet Althaf', () => $('#about').scrollIntoView()],
+  about: ['Explore skills', () => openPanel('skills')],
+  agentix: ['Unpack Agentix', () => openPanel('agentix')],
+  work: ['See projects', () => openPanel('work')],
+  journey: ['Read my story', () => openPanel('journey')],
+  contact: ['Dial my number', dialPhone]
+};
+
+// A tap follows the object's link. Dragging only previews its motion. Native vertical
 // touch scrolling wins over a drag, including when it starts on the object.
 for (const scene of scenes) {
   const {figure} = scene;
-  if (navigator.connection?.saveData) continue;
+  const [label, action] = modelLinks[scene.section.id];
   const control = document.createElement('button');
   control.className = 'inspect';
-  control.setAttribute('aria-label', 'Animate ' + figure.querySelector('img').alt);
-  control.title = 'Drag or tap to animate';
+  const cue = document.createElement('span');
+  cue.className = 'cue';
+  cue.append(label, $('header .diagonal').cloneNode(true));
+  control.append(cue);
+  control.title = label + ' · Drag to turn';
   figure.append(control);
   let start, animation, dragged;
   function reset() {
@@ -156,11 +173,15 @@ for (const scene of scenes) {
   }
   function play(from) {
     const begin = performance.now();
-    const duration = from ? 480 : 1900;
+    const duration = from ? 480 : 820;
     function frame(time) {
       const t = clamp((time - begin) / duration);
-      if (t === 1 || reduced.matches || scene !== scenes[active]) return reset();
-      scene.preview = from ? from * (1 - ease(t)) : ease(Math.min(t, 1 - t) * 2.4);
+      if (reduced.matches || scene !== scenes[active]) return reset();
+      if (t === 1) {
+        if (!from && !dialog.open) action();
+        return reset();
+      }
+      scene.preview = from ? from * (1 - ease(t)) : ease(Math.min(t, 1 - t) * 2);
       update();
       animation = requestAnimationFrame(frame);
     }
@@ -183,13 +204,14 @@ for (const scene of scenes) {
   };
   control.onpointerup = () => {
     start = null;
-    if (dragged) play(scene.preview);
+    if (dragged && scene.preview) play(scene.preview);
   };
   control.onpointercancel = () => { start = null; reset(); };
   control.onclick = e => {
     if (e.detail && dragged) return;
     reset();
-    play(0);
+    if (scene.section.id === 'contact' || reduced.matches || navigator.connection?.saveData) action();
+    else play(0);
   };
 }
 $('#prev').onclick = () => sections[active === 0 ? last : active - 1].scrollIntoView();
@@ -307,3 +329,141 @@ for (const button of document.querySelectorAll('[data-panel]')) {
 }
 $('#close').onclick = () => dialog.close();
 dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+
+// The final Blender pose is square to the camera. The dial is centred at
+// (560, 671) on the 1120px render. Keep the hub and metal finger stop fixed.
+const phone = scenes.find(scene => scene.section.id === 'contact');
+const trigger = phone.figure.querySelector('.inspect');
+const callPanel = $('#call-panel');
+const number = $('#contact-info a[href^="tel:"]');
+const digits = number.href.replace(/\D/g, '');
+const formatted = '+' + digits.slice(0, 2) + ' ' + digits.slice(2, 7) + ' ' + digits.slice(7);
+const call = $('#call');
+call.href = number.href;
+call.setAttribute('aria-label', 'Call Althaf on ' + formatted);
+const overlay = document.createElement('a');
+overlay.tabIndex = -1;
+overlay.className = 'dial-overlay';
+overlay.setAttribute('aria-label', call.getAttribute('aria-label'));
+overlay.innerHTML = '<div class="dial"><div class="wheel"></div><b class="hub"></b></div>';
+phone.figure.append(overlay);
+const wheel = overlay.querySelector('.wheel');
+const hub = overlay.querySelector('.hub');
+for (let i = 0; i < 10; i++) {
+  const hole = document.createElement('span');
+  const angle = -(37 + i * 30) * Math.PI / 180;
+  hole.textContent = (i + 1) % 10;
+  hole.style.left = 50 + 38 * Math.cos(angle) + '%';
+  hole.style.top = 50 + 38 * Math.sin(angle) + '%';
+  wheel.append(hole);
+}
+let dialFrame;
+let run = 0;
+function showDigits(count) {
+  let n = 0;
+  let length = 0;
+  while (length < formatted.length && (n < count || !/\d/.test(formatted[length]))) {
+    if (/\d/.test(formatted[length])) n++;
+    length++;
+  }
+  $('#entered').textContent = formatted.slice(0, length);
+  $('#pending').textContent = formatted.slice(length).replace(/\d/g, '·');
+}
+function readyToCall() {
+  run++;
+  cancelAnimationFrame(dialFrame);
+  showDigits(digits.length);
+  wheel.style.transform = '';
+  hub.textContent = 'CALL';
+  overlay.href = call.href;
+  for (const hole of wheel.children) hole.classList.remove('lit');
+  $('#call-panel .kicker span').textContent = 'Ready to call';
+  call.hidden = false;
+  if (document.activeElement === $('#skip')) call.focus({preventScroll:true});
+  $('#skip').hidden = true;
+  if (reduced.matches || phone.preview !== 1) {
+    phone.preview = 0;
+    overlay.hidden = true;
+    update();
+  }
+}
+function closePhone(restoreFocus = true) {
+  run++;
+  cancelAnimationFrame(dialFrame);
+  phone.preview = 0;
+  overlay.hidden = true;
+  trigger.hidden = false;
+  $('#contact-info').inert = false;
+  callPanel.hidden = true;
+  if (restoreFocus) trigger.focus({preventScroll:true});
+  update();
+}
+
+async function dialPhone() {
+  const token = ++run;
+  $('#contact-info').inert = true;
+  callPanel.hidden = false;
+  trigger.hidden = true;
+  overlay.removeAttribute('href');
+  call.hidden = true;
+  $('#skip').hidden = false;
+  $('#skip').focus({preventScroll:true});
+  $('#call-panel .kicker span').textContent = 'Dialling Althaf';
+  showDigits(0);
+  if (reduced.matches) return readyToCall();
+  phone.prepare(true);
+  try {
+    await phone.frames[10]?.decode();
+  } catch {
+    if (token === run) readyToCall();
+    return;
+  }
+  if (token !== run) return;
+  if (!phone.frames[10]) return readyToCall();
+  const start = performance.now();
+  let index = 0;
+  let since = start + 760;
+  function tick(now) {
+    if (token !== run) return;
+    if (now < since && index === 0) {
+      phone.preview = ease((now - start) / 760);
+      update();
+    } else {
+      if (overlay.hidden) {
+        phone.preview = 1;
+        phone.paint(1);
+        overlay.hidden = false;
+      }
+      const digit = Number(digits[index]);
+      // Zero is the longest stroke. The selected hole travels clockwise to
+      // the finger stop and springs back before the next digit starts.
+      const steps = digit || 10;
+      const travel = 155 + 19 * steps;
+      const t = (now - since) / travel;
+      const hole = wheel.children[steps - 1];
+      if (!hole.classList.contains('lit')) {
+        hole.classList.add('lit');
+        hub.textContent = digit;
+      }
+      const rotation = (7 + 30 * steps) * (t < 1 ? ease(t) : 1 - ease(t - 1));
+      wheel.style.transform = 'rotate(' + rotation + 'deg)';
+      if (t >= 2.26) {
+        hole.classList.remove('lit');
+        showDigits(++index);
+        if (index === digits.length) return readyToCall();
+        since = now;
+      }
+    }
+    dialFrame = requestAnimationFrame(tick);
+  }
+  dialFrame = requestAnimationFrame(tick);
+}
+overlay.hidden = true;
+$('#skip').onclick = readyToCall;
+$('#cancel').onclick = () => closePhone();
+document.addEventListener('keydown', e => {
+  if (!callPanel.hidden && e.key === 'Escape') closePhone();
+});
+reduced.addEventListener('change', () => {
+  if (reduced.matches && !callPanel.hidden) readyToCall();
+});
