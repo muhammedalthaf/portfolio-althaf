@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf6ed">
+  <title>Muhammed Althaf — Light version</title>
+  <meta name="description" content="Explore Muhammed Althaf’s software and AI work, from vehicle tracking to Agentix, through six everyday objects. Based in Kerala, India.">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="frames/tv-0.webp" as="image">
+  <link rel="stylesheet" href="light.css">
+  <script defer src="light.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="icons" aria-hidden="true">
+    <filter id="soft-shadow"><feComponentTransfer><feFuncA type="gamma" amplitude="1" exponent="1.85" offset="0"/></feComponentTransfer></filter>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3.1a9 9 0 1 0 9.9 9.9Z"/></symbol>
+    <symbol id="spark" viewBox="0 0 32 32"><path stroke-width="4" stroke-linecap="butt" d="M16 0v32M0 16h32M8 2l16 28M2 8l28 16M2 24 30 8M8 30 24 2"/></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="#home" aria-label="Muhammed Althaf, home">ma<span>.</span></a>
+    <nav id="menu" aria-label="Sections">
+      <a href="#about">About</a><a href="#agentix">Agentix</a><a href="#work">Work</a><a href="#journey">Journey</a>
+    </nav>
+    <div class="switches">
+      <a href="../" class="dark" aria-label="Switch to dark version" title="Dark version"><svg><use href="#moon"/></svg><span>Dark version</span></a>
+      <a class="pill" href="#contact">Let’s talk <svg class="diagonal"><use href="#arrow"/></svg></a>
+      <button id="toggle" aria-expanded="false" aria-label="Menu" aria-controls="menu"><svg><path d="M3 8h18M3 16h18"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <section id="home" data-bg="#faf6ed">
+      <div class="copy">
+        <p class="kicker"><svg><use href="#spark"/></svg>Hello, I’m</p>
+        <h1>Muhammed<br>Althaf<span>.</span></h1>
+        <p class="role">Full Stack Developer <em>&amp;</em> AI Engineer</p>
+        <div class="actions">
+          <a class="pill" href="#work">View my work <svg class="down"><use href="#arrow"/></svg></a>
+          <a href="../resume/Muhammed-Althaf-Resume.pdf" download>Résumé <svg><use href="#download"/></svg></a>
+        </div>
+      </div>
+      <figure><img fetchpriority="high" src="frames/tv-0.webp" alt="A smiling vintage television on two design books"></figure>
+    </section>
+    <section id="about" data-bg="#e5eee6">
+      <div class="copy">
+        <p class="kicker">About me</p>
+        <h2>At my desk<span>.</span></h2>
+        <p>I’m based in Kerala, India. At Digital-01, I lead AI projects and build web and mobile apps. My work spans healthcare, finance, satellite networks and fleet tracking.</p>
+        <div class="actions"><button class="pill" data-panel="skills">Skills &amp; tools</button><button data-panel="ai">AI work</button></div>
+      </div>
+      <figure><img src="frames/desk-0.webp" alt="A laptop on a wooden desk with a phone, a plant and a cup of coffee"></figure>
+    </section>
+    <section id="agentix" data-bg="#fff0d6">
+      <div class="copy">
+        <p class="kicker">Flagship platform</p>
+        <h2>Agentix<span>.</span></h2>
+        <p>Our team uses Agentix to take a project from a client conversation to a release. People review the plans, designs and code as AI agents work across projects.</p>
+        <div class="actions"><button class="pill" data-panel="agentix">Explore the process</button></div>
+      </div>
+      <figure><img loading="lazy" src="frames/parcel-0.webp" alt="A shipping box opens to reveal project folders"></figure>
+    </section>
+    <section id="work" data-bg="#e3eef4">
+      <div class="copy">
+        <p class="kicker">Selected work</p>
+        <h2>On the road<span>.</span></h2>
+        <p>Where’s the next delivery? I built a vehicle tracking system that turns live GPS data into fleet maps, alerts and reports.</p>
+        <div class="actions"><button class="pill" data-panel="work">All projects</button><button data-panel="fleet">Fleet project</button></div>
+      </div>
+      <figure><img loading="lazy" src="frames/van-0.webp" alt="A red and cream delivery van carrying parcels"></figure>
+    </section>
+    <section id="journey" data-bg="#f4eade">
+      <div class="copy">
+        <p class="kicker">Experience</p>
+        <h2>My journey<span>.</span></h2>
+        <p>I started in Mangalore in 2018, working with court records. Since then I’ve built software in Dubai, co-founded a startup and led remote projects from India.</p>
+        <div class="actions"><button class="pill" data-panel="journey">View timeline</button><a href="../resume/Muhammed-Althaf-Resume.docx" download>Résumé (Word) <svg><use href="#download"/></svg></a></div>
+      </div>
+      <figure><img loading="lazy" src="frames/paper-0.webp" alt="A newspaper profile of Althaf and a pair of reading glasses"></figure>
+    </section>
+    <section id="contact" data-bg="#ffe5d9">
+      <div class="copy">
+        <p class="kicker">Contact</p>
+        <h2>Let’s talk<span>.</span></h2>
+        <p><a href="mailto:muhammedalthaf.althaf@gmail.com">muhammedalthaf.althaf@gmail.com</a><br><a href="tel:+917907264669">+91 79072 64669</a></p>
+        <div class="actions"><button class="pill" data-panel="message">Write an email</button><a href="https://wa.me/917907264669">WhatsApp <svg class="diagonal"><use href="#arrow"/></svg></a></div>
+        <div class="social"><a href="https://linkedin.com/in/dev-muhammed-althaf">LinkedIn</a><a href="https://github.com/muhammedalthaf">GitHub</a></div>
+      </div>
+      <figure><img loading="lazy" src="frames/phone-0.webp" alt="A red rotary phone with a coiled cord"></figure>
+    </section>
+  </main>
+  <footer>
+    <a id="hint" href="#about"><svg class="down"><use href="#arrow"/></svg><span>Scroll to explore</span></a>
+    <div class="controls">
+      <output aria-label="Section"><b>01</b><i></i>06</output>
+      <button aria-label="Previous section" id="prev"><svg class="back"><use href="#arrow"/></svg></button>
+      <button aria-label="Next section" id="next"><svg><use href="#arrow"/></svg></button>
+    </div>
+  </footer>
+  <dialog aria-labelledby="title">
+    <div class="top"><h2 id="title"></h2><button aria-label="Close" id="close"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div>
+    <div id="content"></div>
+  </dialog>
+  <template id="contact-form">
+    <form>
+      <label>Your name<input name="name" autocomplete="name" required></label>
+      <label>Subject<input name="subject"></label>
+      <label>Message<textarea rows="5" name="message" required></textarea></label>
+      <button class="pill">Open in your email app</button>
+    </form>
+  </template>
+</body>
+</html>

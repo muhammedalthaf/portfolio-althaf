@@ -438,3 +438,7 @@ body:has(#contact .reach.seen) .quick{opacity:0;visibility:hidden}
 @media (prefers-reduced-motion:reduce){.person img{animation:none}}
 /* keep the model buttons clear of the floating call and WhatsApp buttons */
 @media (max-width:760px){#skills3d .panel button{margin-inline:0}#skills3d .panel{padding-inline:58px}}
+
+.light-version{position:fixed;z-index:10;top:1.05rem;left:1.4rem;background:#fff6e8;color:#222;padding:.48rem .9rem;border-radius:99px;font-size:.81rem;font-weight:700;text-decoration:none}
+.light-version:hover{background:#ffdf8a}
+@media(max-width:1000px){.light-version{top:3.85rem;left:1rem;font-size:.74rem}}
