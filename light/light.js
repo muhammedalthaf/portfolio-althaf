@@ -29,7 +29,7 @@ function makeScene(section) {
   const poster = figure.querySelector('img');
   const frames = [poster];
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 576;
+  canvas.width = canvas.height = Math.min(512, innerWidth);
   canvas.hidden = true;
   const ctx = canvas.getContext('2d');
   figure.append(canvas);
@@ -40,8 +40,12 @@ function makeScene(section) {
       const frame = new Image();
       frame.decoding = 'async';
       frame.fetchPriority = 'low';
-      frame.onload = () => {
-        if (awaitingPose) update();
+      frame.onload = async () => {
+        try {
+          await frame.decode();
+          frame.decoded = true;
+          if (awaitingPose) update();
+        } catch { /* The still is always available as a fallback. */ }
       };
       frame.src = poster.src.replace('-0.webp', '-' + i + '.webp');
       frames.push(frame);
@@ -50,16 +54,20 @@ function makeScene(section) {
 
   let previous = 0;
   let awaitingPose = false;
-  function paint(progress) {
+  function paint(progress, fullSize = false) {
     const pose = progress * 10;
-    if (section.id === 'contact' && pose === 10 && frames[10]?.naturalWidth && canvas.width !== frames[10].naturalWidth) {
-      canvas.width = canvas.height = frames[10].naturalWidth;
-      previous = 0;
+    if (section.id === 'contact' && pose) {
+      const size = fullSize && pose === 10 && frames[10]?.decoded ? frames[10].naturalWidth : Math.min(512, innerWidth);
+      if (canvas.width !== size) {
+        canvas.width = canvas.height = size;
+        previous = 0;
+      }
     }
     const low = Math.floor(pose);
     const high = Math.ceil(pose);
-    const drawable = pose && frames[low]?.naturalWidth && frames[high]?.naturalWidth;
+    const drawable = pose && (low === 0 ? poster.naturalWidth : frames[low]?.decoded) && frames[high]?.decoded;
     awaitingPose = pose > 0 && !drawable;
+    if (awaitingPose) return;
     if (!drawable) {
       if (previous) {
         canvas.hidden = true;
@@ -72,8 +80,7 @@ function makeScene(section) {
     previous = pose;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.globalCompositeOperation = 'lighter';
-    // Keep poses crisp near frame boundaries.
-    const blend = ease((pose - low - .26) / .48);
+    const blend = pose - low;
     ctx.globalAlpha = 1 - blend;
     ctx.drawImage(frames[low], 0, 0, canvas.width, canvas.height);
     if (high !== low) {
@@ -91,68 +98,109 @@ const stacked = matchMedia('(max-width:760px) and (orientation:portrait), (max-a
 const last = scenes.length - 1;
 let active = -1;
 let pending = false;
+let journey = null;
+const wash = $('#wash');
+const progressBar = $('output');
+const navLinks = document.querySelectorAll('header a[href^="#"]');
 function update() {
   if (!pending) requestAnimationFrame(draw);
   pending = true;
 }
 
-function draw() {
-  pending = false;
-  const height = innerHeight;
-  const rects = sections.map(section => section.getBoundingClientRect());
-  let current = 0;
-  for (let i = 1; i <= last; i++) if (rects[i].top <= height / 2) current = i;
-  if (current !== active) {
-    active = current;
-    if (active !== last && !$('#call-panel').hidden) closePhone(false);
-    $('output b').textContent = String(active + 1).padStart(2, '0');
-    $('#hint').href = '#' + sections[active === last ? 0 : active + 1].id;
-    $('#hint span').textContent = active === last ? 'Back to top' : 'Scroll to explore';
-    $('#hint svg').style.rotate = active === last ? '-90deg' : '';
-    document.querySelectorAll('header a[href^="#"]').forEach(a => {
-      if (a.hash === '#' + sections[active].id) a.setAttribute('aria-current', 'location');
-      else a.removeAttribute('aria-current');
-    });
+function selectSection(index) {
+  if (index === active) return;
+  active = index;
+  if (active !== last && !$('#call-panel').hidden) closePhone(false);
+  $('output b').textContent = String(index + 1).padStart(2, '0');
+  $('#hint').href = '#' + sections[index === last ? 0 : index + 1].id;
+  $('#hint span').textContent = index === last ? 'Back to top' : 'Scroll to explore';
+  $('#hint svg').style.rotate = index === last ? '-90deg' : '';
+  for (const link of navLinks) {
+    if (link.hash === '#' + sections[index].id) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
   }
+}
 
-  const index = Math.max(0, rects[active].top > 0 ? active - 1 : active);
-  const fraction = clamp(-rects[index].top / rects[index].height);
-  const from = sections[index].dataset.bg;
-  const to = sections[Math.min(last, index + 1)].dataset.bg;
-  const base = reduced.matches ? sections[active].dataset.bg :
-    'color-mix(in srgb,' + from + ',' + to + ' ' + ease(fraction)*100 + '%)';
-  document.body.style.setProperty('--base', base);
-  $('output').style.setProperty('--progress', (1 + index + fraction) * 100 / scenes.length + '%');
+// Geometry only changes at layout time. Keep scroll frames free of layout reads.
+let positions = [];
+let viewport = 0;
+function measure() {
+  viewport = innerHeight;
+  positions = sections.map(el => ({top: el.offsetTop, height: el.offsetHeight}));
+  update();
+}
 
-  scenes.forEach(({section, figure, copy, prepare, paint}, i) => {
-    const rect = rects[i];
+function draw(now) {
+  pending = false;
+  if (journey) advance(now);
+  const y = scrollY;
+  let from = 0;
+  while (from < last && positions[from + 1].top <= y) from++;
+  let to = Math.min(last, from + 1);
+  // A distant navigation link is one transition, without scrubbing the
+  // models, text and downloads of every section between the two endpoints.
+  if (journey?.direct) {
+    from = Math.min(journey.from, journey.to);
+    to = Math.max(journey.from, journey.to);
+  }
+  const span = positions[to].top - positions[from].top;
+  const fraction = span ? clamp((y - positions[from].top) / span) : 0;
+  selectSection(fraction < .5 ? from : to);
+  const base = sections[reduced.matches ? active : from].dataset.bg;
+  if (document.body.style.getPropertyValue('--base') !== base) {
+    document.body.style.setProperty('--base', base);
+  }
+  wash.style.backgroundColor = sections[to].dataset.bg;
+  wash.style.opacity = reduced.matches ? 0 : ease(fraction);
+  progressBar.style.setProperty('--progress', (from + 1 + fraction * (to - from)) / scenes.length);
 
-    if (reduced.matches || rect.height > height + 2 || rect.top >= height || rect.bottom <= 0) {
-      if (!figure.style.transform) return;
-      figure.style.transform = copy.style.transform = '';
-      figure.style.opacity = copy.style.opacity = '';
-      paint(0);
+  scenes.forEach((scene, i) => {
+    const {section, figure, copy, prepare, paint} = scene;
+    const skip = i > from && i < to;
+    if (scene.hiddenByJump !== skip) {
+      section.style.visibility = skip ? 'hidden' : '';
+      scene.hiddenByJump = skip;
+    }
+    const distance = i === from ? -fraction : i === to ? 1 - fraction : 1;
+    const amount = Math.abs(distance);
+    const moving = amount > 0 && amount < 1;
+    if (reduced.matches || positions[i].height > viewport + 2 || !moving) {
+      if (scene.moving) {
+        section.classList.remove('moving');
+        figure.style.transform = copy.style.transform = '';
+        figure.style.opacity = copy.style.opacity = '';
+        scene.moving = false;
+      }
+      paint(!reduced.matches && i === active ? scene.preview || 0 : 0, true);
       return;
     }
-    const distance = rect.top / rect.height;
-    const amount = Math.abs(distance);
-    // Keep resting views still until a gesture. A scroll can expose two
-    // scenes at once, so also start the incoming frames at the leading edge.
-    if (amount > .001) prepare();
-    const travel = ease((amount - .10) / .70);
+    if (!scene.moving) {
+      scene.moving = true;
+      scene.usePoses = undefined;
+      section.classList.add('moving');
+      prepare();
+    }
+    const travel = ease(amount);
     const arc = Math.sign(distance) * travel;
-    const x = arc * innerWidth * (stacked.matches ? .40 : .095);
-    const y = -rect.top + arc * height * (stacked.matches ? .045 : .30);
-    const zoom = 1 + .095 * Math.sin(Math.PI * travel) - .81 * travel;
-    figure.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + zoom + ')';
-    figure.style.opacity = 1 - ease((amount - .43) / .29);
-    copy.style.transform = 'translateY(' + (-rect.top * .84) + 'px)';
-    copy.style.opacity = 1 - ease(i === active ? (amount - .33) / .24 : 1);
-    paint(amount > .72 ? 0 : Math.max(ease(amount / .57), scenes[i].preview || 0));
+    const x = arc * innerWidth * (stacked.matches ? .47 : .12);
+    const shift = arc * viewport * (stacked.matches ? .06 : .39);
+    const offset = y - positions[i].top;
+    const zoom = 1 - .66 * travel;
+    figure.style.transform = 'translate3d(' + x + 'px,' + (offset + shift) + 'px,0) scale(' + zoom + ')';
+    figure.style.opacity = 1 - ease((amount - .30) / .42);
+    copy.style.transform = 'translate3d(0,' + (offset + distance * viewport * .18) + 'px,0)';
+    copy.style.opacity = 1 - ease((amount - .18) / .32);
+    // If the connection can't keep up, move the still for this pass.
+    // Switching from the poster to a late pose mid-turn creates a jump.
+    if (scene.usePoses === undefined && amount > .08 && amount < .68) {
+      scene.usePoses = scene.frames.length === 11 && scene.frames.every((f, n) => !n || f.decoded);
+    }
+    const turn = scene.usePoses && amount < .72 ? ease((amount - .08) / .64) : 0;
+    paint(Math.max(turn, scene.preview || 0));
   });
 }
 const modelLinks = {
-  home: ['Meet Althaf', () => $('#about').scrollIntoView()],
+  home: ['Meet Althaf', () => navigate(1)],
   about: ['Explore skills', () => openPanel('skills')],
   agentix: ['Unpack Agentix', () => openPanel('agentix')],
   work: ['See projects', () => openPanel('work')],
@@ -227,49 +275,100 @@ for (const scene of scenes) {
     }
   };
 }
-$('#prev').onclick = () => sections[active === 0 ? last : active - 1].scrollIntoView();
-$('#next').onclick = () => sections[active === last ? 0 : active + 1].scrollIntoView();
-// Warm the first moving frames on input, keeping the initial request
-// budget for the page, the font and the still images.
-function warmTransition(direction) {
-  scenes[active]?.prepare();
-  scenes[active + direction]?.prepare();
+let settleTimer, gestureStart;
+function stopTravel(keepGesture = false) {
+  if (keepGesture !== true) gestureStart = undefined;
+  clearTimeout(settleTimer);
+  if (!journey) return;
+  journey = null;
+  document.documentElement.classList.remove('travelling');
+  update();
 }
+function navigate(index) {
+  stopTravel();
+  const target = positions[index].top;
+  const delta = target - scrollY;
+  if (reduced.matches || Math.abs(delta) < 2 || positions[active].height > viewport + 2) {
+    scrollTo({top:target, behavior:'instant'});
+    return;
+  }
+  // Prioritize the destination's still over either animation.
+  scenes[index].frames[0].loading = 'eager';
+  scenes[active].prepare();
+  scenes[index].prepare();
+  document.documentElement.classList.add('travelling');
+  const duration = 720 * Math.min(1, Math.sqrt(Math.abs(delta) / viewport));
+  journey = {from:active, to:index, start:scrollY, delta, duration, time:performance.now(),
+    direct: Math.abs(index - active) > 1};
+  update();
+}
+
+function advance(now) {
+  const {start, delta, duration, time} = journey;
+  const t = clamp((now - time) / duration);
+  scrollTo({top:start + delta * ease(t), behavior:'instant'});
+  if (t === 1) stopTravel();
+  else update();
+}
+
+$('#prev').onclick = () => navigate(active === 0 ? last : active - 1);
+$('#next').onclick = () => navigate(active === last ? 0 : active + 1);
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const index = sections.findIndex(section => '#' + section.id === link.hash);
+  if (index < 0) return;
+  event.preventDefault();
+  if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+  navigate(index);
+});
+addEventListener('popstate', stopTravel);
+addEventListener('pointerdown', event => {
+  if (event.pointerType === 'touch' || event.clientX >= document.documentElement.clientWidth) stopTravel();
+});
+addEventListener('keydown', event => {
+  if (!dialog.open && ['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key)) stopTravel();
+});
 addEventListener('touchstart', () => {
-  if (!dialog.open) warmTransition(active === last ? -1 : 1);
+  if (!dialog.open) scenes[active]?.prepare();
 }, {passive:true});
 addEventListener('scroll', update, {passive:true});
-addEventListener('resize', update);
-reduced.addEventListener('change', update);
-// A wheel notch is shorter than a viewport. Keep native scrolling while
-// the wheel moves, then complete a deliberate step after the gesture ends.
-const fine = matchMedia('(pointer:fine)');
-let settleTimer;
-let origin;
-function cancelSettle() {
-  clearTimeout(settleTimer);
-  origin = undefined;
-}
-addEventListener('wheel', event => {
-  if (dialog.open || reduced.matches || !fine.matches || event.ctrlKey || !event.deltaY) return;
-  warmTransition(Math.sign(event.deltaY));
-  if (origin === undefined) origin = active;
-  clearTimeout(settleTimer);
-  settleTimer = setTimeout(() => {
-    const start = origin;
-    cancelSettle();
-    if (dialog.open || reduced.matches || sections[active].offsetHeight > innerHeight + 1) return;
-    const moved = scrollY - sections[start].offsetTop;
-    const step = Math.abs(moved) > 40 ? Math.sign(moved) : 0;
-    const next = active === start ? Math.min(last, Math.max(0, start + step)) : active;
-    sections[next].scrollIntoView();
-  }, 145);
-}, {passive:true});
-addEventListener('pointerdown', cancelSettle);
-addEventListener('keydown', cancelSettle);
-document.fonts.ready.then(update);
-draw();
+addEventListener('resize', () => { stopTravel(); measure(); });
+reduced.addEventListener('change', () => { stopTravel(); update(); });
 
+// A mouse notch can launch a single smooth move immediately. Leave small
+// continuous trackpad events native and settle only after momentum stops.
+const fine = matchMedia('(pointer:fine)');
+addEventListener('wheel', event => {
+  if (dialog.open || reduced.matches || !fine.matches || event.ctrlKey || !event.deltaY ||
+      Math.abs(event.deltaX) > Math.abs(event.deltaY) || positions[active].height > viewport + 2) return;
+  const direction = Math.sign(event.deltaY);
+  const notch = event.deltaMode !== 0 || Math.abs(event.deltaY) >= 60;
+  const aligned = Math.abs(scrollY - positions[active].top) < 2;
+  if (notch && event.cancelable && (journey || aligned)) {
+    event.preventDefault();
+    if (journey && Math.sign(journey.delta) === direction) return;
+    const target = journey && journey.from !== journey.to ? journey.from : active + direction;
+    navigate(Math.max(0, Math.min(last, target)));
+    return;
+  }
+  stopTravel(true);
+  gestureStart ??= active;
+  settleTimer = setTimeout(() => {
+    const start = gestureStart;
+    gestureStart = undefined;
+    if (dialog.open || reduced.matches) return;
+    const moved = scrollY - positions[start].top;
+    const step = Math.abs(moved) > 40 ? Math.sign(moved) : 0;
+    const target = active === start ? start + step : active;
+    navigate(Math.max(0, Math.min(last, target)));
+  }, 90);
+}, {passive:false});
+
+measure();
+selectSection(0);
+const sizes = new ResizeObserver(measure);
+sections.forEach(section => sizes.observe(section));
 for (const el of document.querySelectorAll('.kicker:not(:has(svg))')) {
   el.prepend($('#home .kicker svg').cloneNode(true));
 }
@@ -437,6 +536,7 @@ async function dialPhone() {
   phone.prepare(true);
   try {
     await phone.frames[10]?.decode();
+    if (phone.frames[10]) phone.frames[10].decoded = true;
   } catch {
     if (token === run) readyToCall();
     return;
@@ -454,7 +554,7 @@ async function dialPhone() {
     } else {
       if (overlay.hidden) {
         phone.preview = 1;
-        phone.paint(1);
+        phone.paint(1, true);
         overlay.hidden = false;
       }
       const digit = Number(digits[index]);

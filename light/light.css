@@ -1,8 +1,10 @@
 @font-face{font-family:DM;src:url(dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
 *{box-sizing:border-box}
-:root{--accent:#ee4920;--ink:#1f1e1b;--pad:max(5.5vw,(100vw - 1580px)/2);--base:#faf6ed;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+:root{--accent:#ee4920;--ink:#1f1e1b;--pad:max(5.5vw,(100vw - 1580px)/2);--base:#faf6ed;scroll-snap-type:y mandatory;scroll-behavior:auto}
 body{margin:0;background:var(--base);color:var(--ink);font:550 16px/1.5 DM,Arial,sans-serif;letter-spacing:-.025em}
-body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 68% 43%,#ffffff72,transparent 65%);pointer-events:none}
+#wash,body:before{position:fixed;inset:0;pointer-events:none}
+#wash{will-change:opacity}
+body:before{content:"";z-index:1;background:radial-gradient(ellipse at 68% 43%,#ffffff72,transparent 65%);pointer-events:none}
 a,button{color:inherit;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:.55em;transition:color .2s,background .2s,transform .2s}
 button{border:none;background:none;padding:0;letter-spacing:inherit;font:inherit}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #027288;outline-offset:4px}
@@ -21,7 +23,7 @@ nav a[aria-current]:after{content:"";position:absolute;bottom:.22em;left:50%;wid
 #toggle{display:none}
 .pill{background:var(--ink);color:white;line-height:1.2;padding:1.12em 1.55em;border-radius:4em;gap:.93em;font-weight:625}
 header .pill{padding:.92em 1.38em}
-main{overflow:clip}
+main{overflow:clip;position:relative;z-index:2}
 section{min-height:100svh;scroll-snap-align:start;display:grid;grid-template-columns:52% 48%;align-items:center;padding:112px var(--pad) 82px;position:relative}
 .copy{position:relative;z-index:1;pointer-events:none}
 .copy :is(button,a){pointer-events:auto}
@@ -35,7 +37,7 @@ h2{font-size:min(7.6vw,13svh,131px)}
 .actions{font-size:clamp(15px,1.17vw,21px);margin-top:2.55em;font-weight:660}
 .social{margin-top:1.8em;font-size:.95em}
 figure{position:relative;width:min(53vw,82svh,940px);aspect-ratio:1;justify-self:center;grid-area:1/2;height:0;display:grid;place-items:center;pointer-events:none}
-figure img,canvas{position:absolute;display:block;width:100%;aspect-ratio:1;filter:url(#soft-shadow);mask-image:radial-gradient(ellipse 50% 51% at 50% 49%,black 88%,transparent 100%)}
+figure img,canvas{position:absolute;display:block;width:100%;aspect-ratio:1}
 footer{bottom:clamp(22px,4.8svh,60px)}
 #hint{gap:1em;font-size:.95em}
 #hint svg{height:1.55em;width:1.55em;stroke-width:1.5}
@@ -45,7 +47,7 @@ footer{bottom:clamp(22px,4.8svh,60px)}
 output{display:flex;align-items:center;gap:1em;font-variant-numeric:tabular-nums;margin-right:1.1em;color:#68635e}
 output b{color:var(--ink)}
 output i{display:block;width:clamp(68px,8vw,150px);height:2px;background:#28252030}
-output i:before{content:"";display:block;width:var(--progress,16.67%);height:100%;background:var(--accent)}
+output i:before{content:"";display:block;width:100%;transform-origin:left;transform:scaleX(var(--progress,.1667));height:100%;background:var(--accent)}
 @media(hover:hover){
   a:hover,button:hover{color:#ca3912}
   .pill:hover,.controls button:hover,#close:hover{background:var(--accent);color:white;transform:translateY(-2px);border-color:transparent}
@@ -151,7 +153,6 @@ figure canvas[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){
   header:before,footer:before{content:"";position:absolute;inset:-1em calc(-1 * var(--pad));z-index:-1;background:var(--base)}
 }
-#contact figure :is(img,canvas){mask-image:linear-gradient(transparent,black 4% 95%,transparent),linear-gradient(90deg,transparent,black 9% 92%,transparent);mask-composite:intersect}
 
 /* Each model has a tap action and can also be dragged for a closer look. */
 
@@ -206,3 +207,7 @@ figure canvas[hidden]{display:none}
 .dial-overlay[hidden]{display:none}
 .dial-overlay[href] .hub{pointer-events:auto;cursor:pointer;color:#096046}
 .dial-overlay:not([href]) .hub{font-size:5cqw}
+
+:root.travelling{scroll-snap-type:none}
+section.moving :is(.copy,figure){will-change:transform,opacity}
+section.moving .cue{opacity:0}
